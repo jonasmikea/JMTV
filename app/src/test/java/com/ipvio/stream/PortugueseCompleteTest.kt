@@ -101,6 +101,8 @@ class PortugueseCompleteTest {
         assertEquals("Endereço MAC", I18nCore.translate("MAC-Adresse", pt))
         assertEquals("Salvar chave do MDBList", I18nCore.translate("MDBList-Schlüssel speichern", pt))
         assertEquals("Ajustar margens da tela (calibração)", I18nCore.translate("Bildschirmrand einstellen (Kalibrierung)", pt))
+        assertEquals("https://api.github.com/repos/jonasmikea/JMTV/releases/latest", AppUpdate.DEFAULT_URL)
+        assertEquals("https://github.com/jonasmikea/JMTV/releases/latest/download/update.json", AppUpdate.PRIMARY_URL)
     }
 
     @Test
