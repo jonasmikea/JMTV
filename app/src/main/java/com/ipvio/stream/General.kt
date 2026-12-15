@@ -51,8 +51,8 @@ object General {
     var refreshMinute by mutableIntStateOf(0)
     var refreshDow by mutableIntStateOf(java.util.Calendar.MONDAY)
     var lastRefresh by mutableStateOf(0L)
-    /** Language: "" = device, otherwise code from Lang.CODES */
-    var lang by mutableStateOf("")
+    /** Language: "" = device, otherwise code from Lang.CODES (JMTV defaults to PT-BR). */
+    var lang by mutableStateOf("pt")
     /** Time zone: "" = system time of the device */
     var tzId by mutableStateOf("")
     /** Time format: 0 = system, 1 = 24 hours, 2 = 12 hours */
@@ -165,7 +165,7 @@ object General {
         refreshMinute = p.getInt("refresh_minute", 0).coerceIn(0, 59)
         refreshDow = p.getInt("refresh_dow", java.util.Calendar.MONDAY).coerceIn(1, 7)
         lastRefresh = p.getLong("last_refresh", 0L)
-        lang = p.getString("lang", "") ?: ""
+        lang = p.getString("lang", "pt") ?: "pt"
         tzId = p.getString("tz_id", "") ?: ""
         timeFmt = p.getInt("time_fmt", 0).coerceIn(0, 2)
         sys24 = android.text.format.DateFormat.is24HourFormat(c)

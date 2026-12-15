@@ -37,15 +37,18 @@ object DemoMode {
 
     /** Sample entries: some live channels, movies and series with neutral names. */
     fun items(): List<Item> {
+        val liveCat = Lang.tr("Beispiel-Live")
+        val movieCat = Lang.tr("Beispiel-Filme")
+        val seriesCat = Lang.tr("Beispiel-Serien")
         val live = (1..12).map { n ->
-            Item("demo:live$n", Kind.LIVE, "Sample Channel $n", null, "", null, "Sample Live")
+            Item("demo:live$n", Kind.LIVE, Lang.tr("Beispiel-Sender $n"), null, "", null, liveCat)
         }
         val movies = (1..24).map { n ->
-            Item("demo:movie$n", Kind.MOVIE, "Sample Movie $n", 2000 + n, "", null, "Sample Movies")
+            Item("demo:movie$n", Kind.MOVIE, Lang.tr("Beispiel-Film $n"), 2000 + n, "", null, movieCat)
         }
         val series = (1..12).map { n ->
             val episodes = (1..2).flatMap { s -> (1..3).map { e -> Episode(s, e, EpTitles.of(e), "") } }
-            Item("demo:series$n", Kind.SERIES, "Sample Series $n", null, "", null, "Sample Series", episodes)
+            Item("demo:series$n", Kind.SERIES, Lang.tr("Beispiel-Serie $n"), null, "", null, seriesCat, episodes)
         }
         return live + movies + series
     }

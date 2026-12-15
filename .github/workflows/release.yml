@@ -4,8 +4,7 @@ name: Release
 # See CLAUDE.md section 16 and docs/RELEASE.md.
 
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
