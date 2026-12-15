@@ -92,6 +92,15 @@ class PortugueseCompleteTest {
         assertEquals("Canal de Exemplo 3", I18nCore.translate("Beispiel-Sender 3", pt))
         assertEquals("Erro na sincronização em tempo real: timeout", I18nCore.translate("Live sync error: timeout", pt))
         assertEquals("Berlim · Viena · Zurique · Zagreb · Belgrado", I18nCore.translate("Berlin · Wien · Zürich · Zagreb · Belgrad", pt))
+        // Previously Spanish / German / PT-PT leaks in Settings & DictPt6
+        assertEquals("Conta", I18nCore.translate("Konto", pt))
+        assertEquals("Redefinir tudo", I18nCore.translate("Alles zurücksetzen", pt))
+        assertEquals("Versão, fontes, atualizações", I18nCore.translate("Version, Quellen, Updates", pt))
+        assertEquals("Continuar sem lista", I18nCore.translate("Weiter ohne Playlist", pt))
+        assertEquals("TV ao vivo + Filmes e Séries", I18nCore.translate("Live TV + Filme & Serien", pt))
+        assertEquals("Endereço MAC", I18nCore.translate("MAC-Adresse", pt))
+        assertEquals("Salvar chave do MDBList", I18nCore.translate("MDBList-Schlüssel speichern", pt))
+        assertEquals("Ajustar margens da tela (calibração)", I18nCore.translate("Bildschirmrand einstellen (Kalibrierung)", pt))
     }
 
     @Test

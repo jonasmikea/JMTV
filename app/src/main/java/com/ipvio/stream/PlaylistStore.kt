@@ -70,6 +70,7 @@ object PlaylistStore {
         LibMatch.reset()
         filtered = shown ?: shownOf(l); filteredFor = l; filteredVer = filterVer(); filteredBase = baseVer()
         rawChannels = l
+        appCtx?.let { syncFailover(it) }
     }
 
     /** State of the filters (parental control, "hide broken titles"): when it changes, the shown list is rebuilt. */
@@ -825,19 +826,66 @@ object PlaylistStore {
      * backups, so their requests never go to another playlist's servers. Saved groups of playlists that no longer
      * exist (e.g. a failed add, or a changed password) are ignored.
      */
+    /** Reads a small sample of stream URLs (memory + cached M3U header) to detect embedded origin hosts. */
+    private fun sampleStreamUrls(c: Context, playlistUrl: String): List<String> {
+        val out = ArrayList<String>(32)
+        for (it in rawChannels) {
+            if (it.url.startsWith("http", ignoreCase = true)) {
+                out.add(it.url)
+                if (out.size >= 16) break
+            } else if (it.episodes.isNotEmpty()) {
+                val eu = it.episodes[0].url
+                if (eu.startsWith("http", ignoreCase = true)) {
+                    out.add(eu)
+                    if (out.size >= 16) break
+                }
+            }
+        }
+        val raw = rawFile(c, playlistUrl)
+        val gz = gzFile(c, playlistUrl)
+        runCatching {
+            val reader = when {
+                raw.exists() -> raw.bufferedReader()
+                gz.exists() -> java.util.zip.GZIPInputStream(gz.inputStream()).bufferedReader()
+                else -> null
+            }
+            reader?.use { br ->
+                var lines = 0
+                var found = 0
+                while (lines < 120 && found < 16) {
+                    val line = br.readLine() ?: break
+                    lines++
+                    val s = line.trim()
+                    if (s.startsWith("http://", ignoreCase = true) || s.startsWith("https://", ignoreCase = true)) {
+                        out.add(s)
+                        found++
+                    }
+                }
+            }
+        }
+        return out
+    }
+
     private fun syncFailover(c: Context) {
+        appCtx = c.applicationContext
         val p = prefs(c)
+        val activeUrl = lists.getOrNull(active)?.url
         val urls = lists.map { it.url } + listOfNotNull(adding?.takeIf { a -> lists.none { it.url == a } })
         HostFailover.setGroups(urls.mapNotNull { u ->
-            val base = XtreamLogic.fromUrl(u)?.base ?: return@mapNotNull null
+            val acct = XtreamLogic.fromUrl(u) ?: return@mapNotNull null
             val saved = p.getString(backupKey(u), null)?.let { v ->
                 runCatching { JSONArray(v).let { a -> (0 until a.length()).map { a.getString(it) } } }.getOrNull()
             }
-            saved?.takeIf { it.isNotEmpty() } ?: listOf(base)
+            val baseGroup = saved?.takeIf { it.isNotEmpty() } ?: listOf(acct.base)
+            // Attach embedded M3U origin hosts only to the active playlist so two mirrors of the same panel never conflict
+            val embedded = if (u == activeUrl || (activeUrl == null && u == adding)) {
+                HostFailoverLogic.embeddedStreamOrigins(acct.base, acct.user, acct.pass, sampleStreamUrls(c, u))
+            } else emptyList()
+            if (embedded.isEmpty()) baseGroup else HostFailoverLogic.group(baseGroup[0], baseGroup.drop(1) + embedded)
         })
     }
 
-    fun activate(c: Context, i: Int) { ensure(c); if (i in lists.indices) { active = i; persist(c) } }
+    fun activate(c: Context, i: Int) { ensure(c); if (i in lists.indices) { active = i; persist(c); syncFailover(c) } }
 
     fun rename(c: Context, i: Int, name: String) {
         ensure(c)
@@ -896,6 +944,9 @@ object PlaylistStore {
     fun nativeUa(c: Context, url: String): Boolean = prefs(c).getBoolean(PlaylistUaLogic.prefKey(key(url)), false)
     fun setNativeUa(c: Context, url: String, on: Boolean) { prefs(c).edit().putBoolean(PlaylistUaLogic.prefKey(key(url)), on).apply() }
     private fun uaFor(c: Context, url: String): String = PlaylistUaLogic.pick(nativeUa(c, url), BuildConfig.VERSION_NAME)
+
+    /** User-Agent configured for the active playlist (used by ExoPlayer as well as Xtream/LiveTap). */
+    fun activeUa(c: Context): String = lists.getOrNull(active)?.url?.let { uaFor(c, it) } ?: UA
 
     /** #111: number of live channels, movies and series of a loaded playlist (stored at load time). */
     fun saveTypeCounts(c: Context, url: String, items: List<Item>) {

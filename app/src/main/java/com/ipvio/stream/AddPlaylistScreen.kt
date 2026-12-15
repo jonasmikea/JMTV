@@ -280,15 +280,13 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                             Field(pass, { pass = it }, "Passwort", password = !showPass, trailing = { EyeToggle(showPass) { showPass = !showPass } })
                         }
                         if (advanced) {
-                            // Rarely needed: serial and device IDs of a portal, the box model, the user agent and the backup servers
+                            // Rarely needed: serial and device IDs of a portal, the box model and the backup servers
                             if (stalker) {
                                 Field(sn, { sn = it }, "Seriennummer (optional)")
                                 Field(devId, { devId = it }, "Device ID (optional)")
                                 Field(devId2, { devId2 = it }, "Device ID 2 (optional)")
                                 Text("Seriennummer und Device IDs nur eintragen, wenn dein Anbieter sie verlangt (wie bei TiviMate oder STB Emu). Leer = die App erzeugt eigene Werte.", color = Muted, fontSize = DS.TextHint, lineHeight = 21.sp)
                                 ListButton("STB $stbModel", Modifier.fillMaxWidth(), chevron = false) { stbModel = StalkerModelLogic.next(stbModel) }
-                            } else {
-                                ListButton(Lang.tr(if (nativeUa) "Kennung: IPVIO" else "Kennung: VLC"), Modifier.fillMaxWidth(), chevron = false) { nativeUa = !nativeUa }
                             }
                             if (xtream && !stalker) {
                                 BackupFields(backups)
@@ -328,91 +326,124 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 28.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: the form
+        // Left: the form (scrollable content + pinned action buttons at the bottom)
         Column(
-            // Padding in the scroll area: the focused button is enlarged and must not be cut off
-            Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(if (compact) 6.dp else 10.dp),
+            Modifier.weight(1.1f).fillMaxHeight().padding(if (compact) 6.dp else 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BrandMark(Modifier.size(36.dp))
-                Text("IPVIO", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Playlist hinzufügen", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 14.dp))
-            }
-            // Many new users ask which link to enter: say clearly that the app brings no content of its own
             Column(
-                // T-119 (DESIGN.md 4.3): notice = accent stripe on the left, no surface or frame
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(DS.RadiusCard))
-                    .drawBehind { drawRect(AccentMark, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
-                    .padding(start = 14.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Wichtig zu wissen", color = Accent2, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("IPVIO Stream ist nur ein Abspielgerät. Die App liefert selbst keine Sender, Filme, Serien und keine Playlist. Den Link oder die Zugangsdaten bekommst du von deinem IPTV-Anbieter oder aus deiner eigenen Quelle. Wir können dir keinen Link nennen.",
-                    color = Muted, fontSize = 15.sp, lineHeight = 16.sp)
-            }
-            // The padding sits inside the scrolling row: an enlarged (focused) button must not be cut off at its edge
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FocusButton("M3U-Link", Modifier.focusRequester(startFocus), primary = !xtream && !stalker, compact = true) { xtream = false; stalker = false }
-                FocusButton("Xtream-Login", primary = xtream && !stalker, compact = true) { xtream = true; stalker = false }
-                FocusButton("Stalker-Portal", primary = stalker, compact = true) { stalker = true; xtream = false }
-            }
-            if (stalker) {
-                Field(portal, { portal = it }, "Portal-Adresse (z. B. http://portal.tld:8080/c/)")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Field(mac, { mac = it }, "MAC-Adresse", Modifier.weight(1f))
-                    Field(sn, { sn = it }, "Seriennummer (optional)", Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BrandMark(Modifier.size(36.dp))
+                    Text("IPVIO", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Playlist hinzufügen", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 14.dp))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Field(devId, { devId = it }, "Device ID (optional)", Modifier.weight(1f))
-                    Field(devId2, { devId2 = it }, "Device ID 2 (optional)", Modifier.weight(1f))
+                // Many new users ask which link to enter: say clearly that the app brings no content of its own
+                Column(
+                    // T-119 (DESIGN.md 4.3): notice = accent stripe on the left, no surface or frame
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(DS.RadiusCard))
+                        .drawBehind { drawRect(AccentMark, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
+                        .padding(start = 14.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text("Wichtig zu wissen", color = Accent2, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("IPVIO Stream ist nur ein Abspielgerät. Die App liefert selbst keine Sender, Filme, Serien und keine Playlist. Den Link oder die Zugangsdaten bekommst du von deinem IPTV-Anbieter oder aus deiner eigenen Quelle. Wir können dir keinen Link nennen.",
+                        color = Muted, fontSize = 15.sp, lineHeight = 16.sp)
                 }
-                Text("Seriennummer und Device IDs nur eintragen, wenn dein Anbieter sie verlangt (wie bei TiviMate oder STB Emu). Leer = die App erzeugt eigene Werte.", color = Muted, fontSize = 15.sp, lineHeight = 16.sp)
-            } else if (!xtream) {
-                Field(url, { url = it }, "http://…/playlist.m3u")
+                // Top mode tabs + Restore backup button in the same row
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FocusButton("Aus Zwischenablage einfügen", compact = true) {
-                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.primaryClip?.getItemAt(0)?.text?.let { url = it.toString() }
-                    }
-                    // Round 20: M3U file from the device (USB stick, Downloads …); on devices without a file picker via the phone page
-                    FocusButton("Datei vom Gerät", compact = true) {
-                        try { pickFile.launch(arrayOf("*/*")) }
-                        catch (e: Exception) { PlaylistStore.error = "Auf diesem Gerät gibt es keine Dateiauswahl. Lade die Datei über die Handy-Seite rechts hoch." }
+                    FocusButton("M3U-Link", Modifier.focusRequester(startFocus), primary = !xtream && !stalker, compact = true) { xtream = false; stalker = false }
+                    FocusButton("Xtream-Login", primary = xtream && !stalker, compact = true) { xtream = true; stalker = false }
+                    FocusButton("Stalker-Portal", primary = stalker, compact = true) { stalker = true; xtream = false }
+                    FocusButton("Sicherung einspielen", compact = true) {
+                        try { pickBackup.launch(arrayOf("*/*")) }
+                        catch (e: Exception) { PlaylistStore.error = "Auf diesem Gerät gibt es keine Dateiauswahl. Spiele die Sicherung über die Handy-Seite rechts ein." }
                     }
                 }
-            } else {
-                Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
-                    Field(pass, { pass = it }, "Passwort", Modifier.weight(1f), password = !showPass)
+                if (stalker) {
+                    Field(portal, { portal = it }, "Portal-Adresse (z. B. http://portal.tld:8080/c/)")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Field(mac, { mac = it }, "MAC-Adresse", Modifier.weight(1f))
+                        Field(sn, { sn = it }, "Seriennummer (optional)", Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Field(devId, { devId = it }, "Device ID (optional)", Modifier.weight(1f))
+                        Field(devId2, { devId2 = it }, "Device ID 2 (optional)", Modifier.weight(1f))
+                    }
+                    Text("Seriennummer und Device IDs nur eintragen, wenn dein Anbieter sie verlangt (wie bei TiviMate oder STB Emu). Leer = die App erzeugt eigene Werte.", color = Muted, fontSize = 15.sp, lineHeight = 16.sp)
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                        FocusButton("STB $stbModel", compact = true) { stbModel = StalkerModelLogic.next(stbModel) }
+                    }
+                } else if (!xtream) {
+                    Field(url, { url = it }, "http://…/playlist.m3u")
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FocusButton("Aus Zwischenablage einfügen", compact = true) {
+                            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            cm.primaryClip?.getItemAt(0)?.text?.let { url = it.toString() }
+                        }
+                        // Round 20: M3U file from the device (USB stick, Downloads …); on devices without a file picker via the phone page
+                        FocusButton("Datei vom Gerät", compact = true) {
+                            try { pickFile.launch(arrayOf("*/*")) }
+                            catch (e: Exception) { PlaylistStore.error = "Auf diesem Gerät gibt es keine Dateiauswahl. Lade die Datei über die Handy-Seite rechts hoch." }
+                        }
+                    }
+                } else {
+                    Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
+                        Field(pass, { pass = it }, "Passwort", Modifier.weight(1f), password = !showPass)
+                    }
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                        FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
+                    }
+                    BackupFields(backups)
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                        FocusButton("+ Backup-Server", compact = true) { backups.add("") }
+                    }
+                    Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
                 }
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                    FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
-                }
-                BackupFields(backups)
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                    FocusButton("+ Backup-Server", compact = true) { backups.add("") }
-                }
-                Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
+                PlaylistStore.error?.let { Text(it, color = DS.Error, fontSize = 15.sp, lineHeight = 18.sp) }
             }
-            PlaylistStore.error?.let { Text(it, color = DS.Error, fontSize = 15.sp, lineHeight = 18.sp) }
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!stalker) FocusButton(Lang.tr(if (nativeUa) "Kennung: IPVIO" else "Kennung: VLC"), compact = true) { nativeUa = !nativeUa }
-                if (stalker) FocusButton("STB $stbModel", compact = true) { stbModel = StalkerModelLogic.next(stbModel) }
-                FocusButton(if (PlaylistStore.loading) "Lade…" else "Hinzufügen", primary = true, compact = true) { startLoad(false) }
-                if (tooBig && !PlaylistStore.loading) FocusButton("Sprachen wählen", primary = true, compact = true) { startLoad(true) }
-                if (canCancel) FocusButton("Abbrechen", compact = true) { PlaylistStore.clearPending(ctx); onDone() }
-                // Nothing to add yet (first start): demo mode with sample entries and neutral placeholders, so the UI can be explored.
-                // Settings then offer "Playlist hinzufügen" to leave it.
-                else FocusButton("Weiter ohne Playlist", compact = true) { PlaylistStore.clearPending(ctx); PlaylistStore.error = null; DemoMode.enter(); onDone() }
-            }
-            // Second device? Take everything over in one step
-            Text("Schon ein anderes Gerät mit IPVIO Stream? Spiele die Sicherung ein: Playlists, Zugangsdaten, Verlauf, Favoriten und Einstellungen sind danach sofort da.", color = Muted, fontSize = 15.sp, lineHeight = 16.sp)
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                FocusButton("Sicherung von anderem Gerät einspielen", compact = true) {
-                    try { pickBackup.launch(arrayOf("*/*")) }
-                    catch (e: Exception) { PlaylistStore.error = "Auf diesem Gerät gibt es keine Dateiauswahl. Spiele die Sicherung über die Handy-Seite rechts ein." }
+            // Bottom action bar: primary Add (accent green) and Cancel (tinted error red) / Demo mode
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ActionPillButton(
+                    text = if (PlaylistStore.loading) "Lade…" else "Hinzufügen",
+                    bg = Accent1,
+                    ink = OnAccent,
+                    line = Accent1,
+                    modifier = Modifier.weight(1f)
+                ) { startLoad(false) }
+                if (tooBig && !PlaylistStore.loading) {
+                    ActionPillButton(
+                        text = "Sprachen wählen",
+                        bg = DS.Overlay3,
+                        ink = Color.White,
+                        line = DS.GlassLine,
+                        modifier = Modifier.weight(1f)
+                    ) { startLoad(true) }
+                }
+                if (canCancel) {
+                    ActionPillButton(
+                        text = "Abbrechen",
+                        bg = DS.Error.copy(alpha = 0.28f),
+                        ink = Color.White,
+                        line = DS.Error,
+                        modifier = Modifier.weight(1f)
+                    ) { PlaylistStore.clearPending(ctx); onDone() }
+                } else {
+                    ActionPillButton(
+                        text = "Weiter ohne Playlist",
+                        bg = DS.Overlay3,
+                        ink = Color.White,
+                        line = DS.GlassLine,
+                        modifier = Modifier.weight(1f)
+                    ) { PlaylistStore.clearPending(ctx); PlaylistStore.error = null; DemoMode.enter(); onDone() }
                 }
             }
         }
@@ -610,6 +641,38 @@ private fun ModeTab(text: String, selected: Boolean, modifier: Modifier = Modifi
         // The dot is always there (transparent when not chosen), so the text does not move when the choice changes
         Box(Modifier.padding(end = 8.dp).size(7.dp).clip(CircleShape).background(if (!selected) Color.Transparent else if (f) DS.FocusInk else AccentMark))
         Text(text, color = ink, fontSize = DS.TextBody, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/** Tinted pill action button for the Add Playlist footer (e.g. accent Add vs tinted red Cancel). */
+@Composable
+private fun ActionPillButton(
+    text: String,
+    bg: Color,
+    ink: Color,
+    line: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    var f by remember { mutableStateOf(false) }
+    val sc by animateFloatAsState(if (f) focusScale(1.04f) else 1f, focusTween(), label = "actionPill")
+    val shape = RoundedCornerShape(DS.RadiusPillPercent)
+    val fill = if (f) DS.FocusFill else bg
+    val textColor = if (f) DS.FocusInk else ink
+    val borderColor = if (f) DS.FocusFill else line
+    Box(
+        modifier
+            .graphicsLayer { scaleX = sc; scaleY = sc }
+            .clip(shape)
+            .background(fill)
+            .border(DS.Line, borderColor, shape)
+            .onFocusChanged { f = it.isFocused }
+            .clickable(onClick = onClick)
+            .heightIn(min = 46.dp)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, color = textColor, fontSize = DS.TextBody, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
