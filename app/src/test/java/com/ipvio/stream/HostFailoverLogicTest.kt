@@ -102,5 +102,13 @@ class HostFailoverLogicTest {
         val candidates = HostFailoverLogic.candidates("http://blocked.origin:80/movie/u1/p1/342521.mp4", group, 0)
         assertEquals("http://working.dns/movie/u1/p1/342521.mp4", candidates[0])
         assertEquals("http://blocked.origin:80/movie/u1/p1/342521.mp4", candidates[1])
+
+        // Bare live path (/u/p/159.ts) rewritten to another DNS tries /live/u/p/159.ts first
+        val liveCands = HostFailoverLogic.withLivePrefixFallback("http://blocked.origin:80/u1/p1/159.ts", group, 0)
+        assertEquals("http://working.dns/live/u1/p1/159.ts", liveCands[0])
+        assertEquals("http://working.dns/u1/p1/159.ts", liveCands[1])
+        // Movies stay untouched (no /live/ inserted)
+        val movieCands = HostFailoverLogic.withLivePrefixFallback("http://blocked.origin:80/movie/u1/p1/342521.mp4", group, 0)
+        assertEquals("http://working.dns/movie/u1/p1/342521.mp4", movieCands[0])
     }
 }

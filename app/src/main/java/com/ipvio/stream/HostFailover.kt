@@ -43,6 +43,40 @@ object HostFailoverLogic {
         return best
     }
 
+    private val BARE_LIVE_PATH = Regex("""^/([^/?#]+)/([^/?#]+)/(\d+\.(?:ts|m3u8))$""", RegexOption.IGNORE_CASE)
+    private val KNOWN_SECTIONS = setOf("live", "movie", "series", "timeshift", "hls")
+
+    /**
+     * Some XUI panels emit bare live URLs (`/<user>/<pass>/159.ts`) in `get.php` while proxy DNS mirrors only serve
+     * them under `/live/<user>/<pass>/159.ts`. For bare live paths, inserts the `/live/` variant on alternate hosts
+     * (and as a fallback on the same host) without altering `/movie/` or `/series/` URLs.
+     */
+    fun withLivePrefixFallback(url: String, bases: List<String>, active: Int): List<String> {
+        val raw = candidates(url, bases, active)
+        val out = ArrayList<String>(raw.size * 2)
+        val seen = HashSet<String>()
+        fun add(u: String) { if (seen.add(u)) out.add(u) }
+        for (c in raw) {
+            val origin = originOf(c)
+            val rest = if (origin != null) c.substring(origin.length) else ""
+            val m = BARE_LIVE_PATH.matchEntire(rest)
+            if (origin != null && m != null && m.groupValues[1].lowercase() !in KNOWN_SECTIONS) {
+                val withLive = "$origin/live$rest"
+                // When rewriting to a different host than the original URL, prefer canonical /live/ first
+                if (!c.equals(url, ignoreCase = true)) {
+                    add(withLive)
+                    add(c)
+                } else {
+                    add(c)
+                    add(withLive)
+                }
+            } else {
+                add(c)
+            }
+        }
+        return out
+    }
+
     /**
      * URLs to try, in order: first on the last working server ([active]), then on the others.
      * If [url] belongs to no group, only [url] itself.
@@ -144,8 +178,8 @@ object HostFailover {
     private fun groupOf(url: String): List<String>? = HostFailoverLogic.pickGroup(url, groups)
 
     fun candidates(url: String): List<String> {
-        val g = groupOf(url) ?: return listOf(url)
-        return HostFailoverLogic.candidates(url, g, active[g[0].lowercase()] ?: 0)
+        val g = groupOf(url) ?: return HostFailoverLogic.withLivePrefixFallback(url, emptyList(), 0)
+        return HostFailoverLogic.withLivePrefixFallback(url, g, active[g[0].lowercase()] ?: 0)
     }
 
     fun markWorking(url: String) {
