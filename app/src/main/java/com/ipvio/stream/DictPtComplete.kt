@@ -46,6 +46,7 @@ Indien¦India
 Tokio¦Tokyo
 New York¦New York
 Mexiko-Stadt¦Mexico City
+Konto¦Account
 """
 
 /**
@@ -413,4 +414,111 @@ Fortsetzen #{0}: Eintrag {1} bei {#2}s → Folge nicht gefunden, gespeicherte Ad
 Fortsetzen #{0}: Eintrag {1} (nächste) bei {#2}s → spielt {3}¦Retomar #{0}: item {1} (próximo) em {#2}s → reproduzindo {3}
 Fortsetzen #{0}: Eintrag {1} (nächste) bei {#2}s → Folge nicht gefunden, gespeicherte Adresse¦Retomar #{0}: item {1} (próximo) em {#2}s → episódio não encontrado, usando endereço salvo
 Rallye¦Rali
+
+# ---- Fix German / Spanish leaks from SettingsHub & DictPt6 ----
+Konto¦Conta
+Weiter ohne Playlist¦Continuar sem lista
+MAC-Adresse¦Endereço MAC
+Seriennummer (optional)¦Número de série (opcional)
+Device ID (optional)¦ID do dispositivo (opcional)
+Device ID 2 (optional)¦ID do dispositivo 2 (opcional)
+Seriennummer und Device IDs nur eintragen, wenn dein Anbieter sie verlangt (wie bei TiviMate oder STB Emu). Leer = die App erzeugt eigene Werte.¦Informe o número de série e os IDs do dispositivo apenas se o seu provedor exigir (como no TiviMate ou STB Emu). Vazio = o aplicativo gera valores próprios.
+Update verfügbar¦Atualização disponível
+Neue Version {0} (installiert: {1})¦Nova versão {0} (instalada: {1})
+Deine Playlists und Einstellungen bleiben erhalten. Android fragt vor der Installation einmal nach.¦Suas listas e configurações são mantidas. O Android pede confirmação uma vez antes de instalar.
+Jetzt aktualisieren¦Atualizar agora
+Später¦Mais tarde
+Auf Updates prüfen¦Verificar atualizações
+Suche nach Updates …¦Verificando atualizações …
+Du hast die neueste Version ({0}).¦Você já está na versão mais recente ({0}).
+Update anzeigen¦Ver atualização
+Keine Verbindung. Prüfe das Netzwerk und versuche es erneut.¦Sem conexão. Verifique sua rede e tente novamente.
+Dieser Hinweis erscheint nur einmal.¦Este aviso aparece apenas uma vez.
+Nach oben verschieben¦Mover para cima
+Nach unten verschieben¦Mover para baixo
+An den Anfang verschieben¦Mover para o início
+Kategorien sortieren …¦Ordenar categorias …
+Anbieter-Reihenfolge¦Ordem do provedor
+Eigene Reihenfolge¦Ordem personalizada
+Prüfsumme stimmt nicht. Die Datei ist beschädigt oder verändert. Versuche es erneut.¦A soma de verificação não confere. O arquivo está corrompido ou alterado. Tente novamente.
+Download unvollständig. Versuche es erneut.¦Download incompleto. Tente novamente.
+Die Datei ist keine gültige App-Datei.¦O arquivo não é um aplicativo válido.
+Die Datei gehört zu einer anderen App.¦O arquivo pertence a outro aplicativo.
+Die Datei ist nicht neuer als die installierte Version.¦O arquivo não é mais recente que a versão instalada.
+Die Versionsnummer passt nicht zur Update-Datei.¦O número da versão não corresponde ao arquivo de atualização.
+Die Signatur passt nicht zur installierten App. Android würde das Update ablehnen. Erstelle ein Backup, installiere die App neu und stelle das Backup wieder her.¦A assinatura não corresponde ao aplicativo instalado. O Android recusaria a atualização. Faça um backup, reinstale o app e restaure o backup.
+Die Signatur konnte nicht geprüft werden.¦Não foi possível verificar a assinatura.
+Update-Datei: ungültige Prüfsumme¦Arquivo de atualização: soma de verificação inválida
+Update-Datei: Download-Adresse nicht sicher¦Arquivo de atualização: endereço de download não seguro
+Dieses Update ist erforderlich.¦Esta atualização é obrigatória.
+Diese Seite zurücksetzen¦Redefinir esta página
+Diese Seite wurde zurückgesetzt.¦Esta página foi redefinida.
+Version, Quellen, Updates¦Versão, fontes, atualizações
+Alles zurücksetzen¦Redefinir tudo
+Alle Einstellungen auf Standard¦Voltar todas as configurações ao padrão
+Alle Einstellungen zurücksetzen?¦Redefinir todas as configurações?
+Kategorien suchen, z. B. EU | DE¦Buscar categorias, ex.: BR | Filmes
+Keine Kategorie gefunden.¦Nenhuma categoria encontrada.
+Alle Treffer aus¦Desativar todos os resultados
+Alle Treffer ein¦Ativar todos os resultados
+Gefundene Kategorien¦Categorias encontradas
+Es werden nicht alle Treffer angezeigt. Grenze die Suche genauer ein – „Alle Treffer“ gilt trotzdem für alle.¦Nem todos os resultados são exibidos. Refine sua busca — “Todos os resultados” continua valendo para todos.
+Alle Einstellungen gehen auf die Standardwerte zurück. Playlists, Favoriten, Verlauf und Fortsetzen-Positionen bleiben erhalten. Das lässt sich nicht rückgängig machen.¦Todas as configurações voltam aos valores padrão. Listas, favoritos, histórico e pontos de retomada são preservados. Esta ação não pode ser desfeita.
+Alle Einstellungen wurden zurückgesetzt.¦Todas as configurações foram redefinidas.
+Senderzeilen¦Linhas de canais
+Nachteule¦Coruja noturna
+Eisbär¦Urso polar
+Tiefsee¦Mar profundo
+Mitternachtssnack¦Lanche da madrugada
+Sonnenbrand¦Sol escaldante
+Eisfach¦Congelador
+Waldboden¦Chão da floresta
+Live TV + Filme & Serien¦TV ao vivo + Filmes e Séries
+Nur Live TV¦Apenas TV ao vivo
+Nur Filme & Serien¦Apenas Filmes e Séries
+Es gibt keine {0}. Falls es welche geben sollte, prüfe Einstellungen > Playlists: Der Inhaltsmodus dieser Playlist steht vielleicht auf „{1}“.¦Não há {0}. Se deveria haver, confira em Configurações > Listas: o modo de conteúdo desta lista pode estar definido como “{1}”.
+Filme oder Serien¦filmes ou séries
+Kategorien ein- und ausblenden¦Mostrar e ocultar categorias
+Blende einzelne Kategorien aus oder schalte alle aus und nur die gewünschten wieder ein. Ausgeblendete Kategorien verschwinden sofort überall, ohne die Playlist neu zu laden.¦Oculte categorias individuais ou desative todas e ative apenas as desejadas. Categorias ocultas somem na hora em todo o app, sem recarregar a lista.
+Live-TV¦TV ao vivo
+Zugangsdaten werden nur auf diesem Gerät gespeichert und hier nicht angezeigt. Es ist immer eine Playlist aktiv. Mit „Zur Hauptliste machen“ wechselst du die Liste.¦Os dados de acesso ficam salvos apenas neste aparelho e não são exibidos aqui. Há sempre uma lista ativa. Use “Tornar lista principal” para trocar de lista.
+Tippe rechts mit der Tastatur. Gesucht wird im Sendernamen und in der Kategorie.¦Digite usando o teclado à direita. A busca inclui nomes de canais e categorias.
+Video-Rate (laut Datei)¦Taxa de bits do vídeo (segundo o arquivo)
+Bilder: {#0} gezeigt · {#1} verworfen¦Quadros: {#0} exibidos · {#1} descartados
+übergangen: {0}¦ignorado: {0}
+gemerkt: {0}¦salvo: {0}
+fertig: {0}¦concluído: {0}
+fertig: {0}  → als Nächstes {1}¦concluído: {0}  → a seguir {1}
+Das Zertifikat des Anbieters passt nicht zur Server-Adresse. Beim Anbieter nach einer aktuellen Adresse fragen.¦O certificado do provedor não corresponde ao endereço do servidor. Peça um endereço atualizado ao provedor.
+Der Server des Anbieters lehnt die Verbindung ab (512). Meist ist die Server-Adresse nicht mehr aktuell oder gesperrt.¦O servidor do provedor recusou a conexão (512). Geralmente o endereço do servidor está desatualizado ou bloqueado.
+Der Server des Anbieters lehnt die Verbindung ab (512). Meist ist die Server-Adresse nicht mehr aktuell oder gesperrt. Beim Anbieter nach der aktuellen Adresse fragen.¦O servidor do provedor recusou a conexão (512). Geralmente o endereço está desatualizado ou bloqueado. Peça o endereço atual ao provedor.
+Datei konnte nicht umbenannt werden¦Não foi possível renomear o arquivo
+Download unvollständig¦Download incompleto
+{0} (evtl. nicht abspielbar)¦{0} (pode não reproduzir)
+Setzt nur die Einstellungen dieser Seite auf die Standardwerte zurück. Alle anderen Seiten bleiben unverändert. Um alles auf einmal zurückzusetzen, nutze Einstellungen > Alles zurücksetzen.¦Redefine apenas as configurações desta página para o padrão. As demais páginas não mudam. Para redefinir tudo de uma vez, use Configurações > Redefinir tudo.
+Kleinere Zeilen zeigen mehr Sender auf einmal, das hilft auf großen Fernsehern. Größere Zeilen lassen sich aus der Ferne leichter lesen.¦Linhas menores mostram mais canais ao mesmo tempo, ótimo para TVs grandes. Linhas maiores facilitam a leitura de longe.
+Setzt alle Einstellungen auf die Standardwerte zurück: Ansicht, Design, Menü, Player, Ton, Genres, Live TV und mehr. Playlists, Favoriten, Verlauf, Fortsetzen-Positionen und die PIN der Kindersicherung bleiben erhalten. Den Cache leerst du unter Speicher.¦Redefine todas as configurações para o padrão: visualização, aparência, menu, player, áudio, gêneros, TV ao vivo e mais. Listas, favoritos, histórico, retomada e PIN do controle parental são mantidos. Para limpar o cache, acesse Armazenamento.
+Nur eine Seite zurücksetzen? Jede Einstellungsseite hat unten ihren eigenen Zurücksetzen-Knopf.¦Quer redefinir apenas uma página? Cada página de configurações tem seu próprio botão de redefinir no final.
+Beim Markieren einer Auswahl zeigt die Vorschau sofort die Wirkung, OK übernimmt sie.¦Ao destacar uma opção, a prévia mostra o resultado na hora; pressione OK para aplicar.
+
+# ---- Convert European Portuguese (PT-PT) entries to natural PT-BR ----
+Kostenlos unter mdblist.com: anmelden, dann unter Einstellungen > API einen Schlüssel erzeugen. Die Detailseite zeigt damit zusätzlich Wertungen von Metacritic, Letterboxd und Trakt. Der Schlüssel wird verschlüsselt nur auf diesem Gerät gespeichert und nicht gesichert.¦Grátis em mdblist.com: faça login e crie uma chave em Preferences > API. A página de detalhes passa a mostrar também notas do Metacritic, Letterboxd e Trakt. A chave fica salva criptografada apenas neste aparelho e não entra em backups.
+Ein MDBList-Schlüssel ist gespeichert.¦Uma chave do MDBList está salva.
+MDBList-Schlüssel speichern¦Salvar chave do MDBList
+Dieses Gerät kann den Schlüssel nicht sicher speichern. Er wurde nicht gespeichert.¦Este aparelho não consegue salvar a chave com segurança. A chave não foi salva.
+Adresse einer öffentlichen Liste von mdblist.com (z. B. mdblist.com/lists/name/liste) oder ihre Nummer. Jede Liste erscheint unter Filme und Serien als Kategorie „MDBList · Name“ mit den Titeln, die in deiner Playlist sind. Bis zu 10 Listen, Aktualisierung einmal am Tag.¦Endereço de uma lista pública do mdblist.com (ex.: mdblist.com/lists/nome/lista) ou o número dela. Cada lista aparece em Filmes e Séries como categoria “MDBList · Nome” com os títulos presentes na sua lista. Até 10 listas, atualizadas uma vez por dia.
+Große Vorschau: oben das große Bild des markierten Titels oder Senders, auch bei Live TV mit stummer Sender-Vorschau und Standbildern auf den Live-Karten. Klassisch: die Startseite wie bisher, mit größeren Titeln und ohne Live-Vorschau.¦Prévia grande: no topo, imagem grande do título ou canal selecionado, incluindo na TV ao vivo uma prévia sem som e miniaturas nos cartões ao vivo. Clássico: tela inicial tradicional, com títulos maiores e sem prévia ao vivo.
+OK auf einem Sender im TV-Guide zeigt ihn erst in einem kleinen Fenster ohne Ton, der Guide bleibt offen. Ein zweites OK öffnet den Sender im Vollbild. Braucht eine zweite Verbindung deines Anbieters und ist auf schwachen Geräten aus. Standard: aus.¦Pressionar OK em um canal no guia de TV exibe primeiro uma janela pequena sem som, mantendo o guia aberto. Um segundo OK abre em tela cheia. Exige uma segunda conexão do provedor e fica desligado em aparelhos mais fracos. Padrão: desligado.
+Zugangsdaten-Adresse (JSON, optional)¦Endereço do arquivo de acesso (JSON, opcional)
+Die App liest Server, Benutzername und Passwort aus dieser Datei, beim Start und bei jeder Aktualisierung. Sie wird nur über https:// gelesen; im Heimnetz geht auch http://, wenn du es unten erlaubst.¦O aplicativo lê servidor, usuário e senha deste arquivo ao iniciar e a cada atualização. Só é lido via https://; na rede local também funciona http:// se você permitir abaixo.
+Unverschlüsselt im Heimnetz erlauben¦Permitir conexão sem criptografia na rede local
+Die Zugangsdaten-Datei konnte nicht gelesen werden. Die Playlist bleibt unverändert.¦Não foi possível ler o arquivo de acesso. A lista permanece inalterada.
+Er läuft beim Start immer, auch wenn du zuletzt etwas anderes gesehen hast.¦Abre sempre ao iniciar o app, mesmo que você tenha assistido outra coisa por último.
+Einen festen Startsender wählst du mit der Menütaste (oder OK halten) auf einem Sender: „Als Startsender festlegen“.¦Para escolher um canal inicial fixo, pressione a tecla Menu (ou segure OK) em um canal e escolha “Definir como canal inicial”.
+Sichert einmal am Tag im Hintergrund in Google Drive, nur im WLAN oder LAN, nicht im Mobilfunk. Mit Sync-Passwort werden auch Playlists mitgesichert. Das Sync-Passwort wird dafür auf diesem Gerät gespeichert.¦Faz backup no Google Drive uma vez por dia em segundo plano, somente no Wi-Fi ou cabo (nunca nos dados móveis). Com senha de sincronização, as listas também entram no backup. A senha de sincronização fica salva neste aparelho para isso.
+Jede fertige Aufnahme wird zusätzlich in deinen Google-Drive-Ordner „IPVIO Stream Sync“ hochgeladen, nur im WLAN oder LAN. Die Aufnahme bleibt auf dem Gerät; sie wird nie automatisch gelöscht. Aufnahmen sind groß und brauchen Platz in deinem Drive.¦Cada gravação concluída também é enviada para a sua pasta “IPVIO Stream Sync” no Google Drive, apenas no Wi-Fi ou cabo. A gravação continua no aparelho e nunca é apagada automaticamente. Gravações são grandes e ocupam espaço no seu Drive.
+Startseite (Starttab, Autostart)¦Tela inicial (aba inicial, início automático)
+Bildschirmrand einstellen (Kalibrierung)¦Ajustar margens da tela (calibração)
+Startseite anpassen (Reihen und Widgets)¦Personalizar tela inicial (fileiras e widgets)
+Sports Hub öffnen¦Abrir Central de Esportes
 """

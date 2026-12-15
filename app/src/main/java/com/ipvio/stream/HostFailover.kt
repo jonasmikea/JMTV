@@ -65,6 +65,43 @@ object HostFailoverLogic {
         return out
     }
 
+    private val ORIGIN = Regex("""^(https?://[^\s/?#]+)""", RegexOption.IGNORE_CASE)
+
+    /** Scheme + host (+ optional port) of an HTTP(S) URL, or null. */
+    fun originOf(url: String): String? = ORIGIN.find(url.trim())?.groupValues?.get(1)
+
+    /** Removes redundant default ports (:80 for http, :443 for https). */
+    fun stripDefaultPort(origin: String): String = when {
+        origin.startsWith("http://", ignoreCase = true) && origin.endsWith(":80") -> origin.dropLast(3)
+        origin.startsWith("https://", ignoreCase = true) && origin.endsWith(":443") -> origin.dropLast(4)
+        else -> origin
+    }
+
+    /**
+     * Detects embedded stream origin hosts inside an Xtream M3U whose stream URLs point to a different host than the
+     * playlist's working DNS [playlistBase] (common on XUI panels where get.php writes a blocked internal origin host
+     * while the user's proxy DNS serves the streams). Matches only URLs carrying the same credentials.
+     */
+    fun embeddedStreamOrigins(playlistBase: String, user: String, pass: String, sampleUrls: List<String>): List<String> {
+        if (user.isBlank() || pass.isBlank()) return emptyList()
+        val normBase = stripDefaultPort(playlistBase.trimEnd('/'))
+        val credSeg = "/$user/$pass/"
+        val encCredSeg = "/" + java.net.URLEncoder.encode(user, "UTF-8") + "/" + java.net.URLEncoder.encode(pass, "UTF-8") + "/"
+        val out = ArrayList<String>()
+        val seen = HashSet<String>()
+        seen.add(playlistBase.trimEnd('/').lowercase())
+        seen.add(normBase.lowercase())
+        for (u in sampleUrls) {
+            if (!u.contains(credSeg) && !u.contains(encCredSeg)) continue
+            val origin = originOf(u) ?: continue
+            val norm = stripDefaultPort(origin)
+            if (norm.equals(normBase, ignoreCase = true)) continue
+            if (seen.add(origin.lowercase())) out.add(origin)
+            if (seen.add(norm.lowercase())) out.add(norm)
+        }
+        return out
+    }
+
     /**
      * The group [url] belongs to, or null when failover must not apply.
      *

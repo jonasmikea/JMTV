@@ -88,4 +88,19 @@ class HostFailoverLogicTest {
     @Test fun pickGroup_unknown_host_gets_no_failover() {
         assertNull(HostFailoverLogic.pickGroup("http://other.tld/x", listOf(providerA, providerB)))
     }
+
+    @Test fun embeddedStreamOrigins_rewritesBlockedPanelOriginToWorkingDns() {
+        val sample = listOf(
+            "http://blocked.origin:80/u1/p1/159.ts",
+            "http://blocked.origin:80/movie/u1/p1/342521.mp4",
+            "http://unrelated.cdn/other/stream.mp4"
+        )
+        val embedded = HostFailoverLogic.embeddedStreamOrigins("http://working.dns", "u1", "p1", sample)
+        assertEquals(listOf("http://blocked.origin:80", "http://blocked.origin"), embedded)
+
+        val group = HostFailoverLogic.group("http://working.dns", embedded)
+        val candidates = HostFailoverLogic.candidates("http://blocked.origin:80/movie/u1/p1/342521.mp4", group, 0)
+        assertEquals("http://working.dns/movie/u1/p1/342521.mp4", candidates[0])
+        assertEquals("http://blocked.origin:80/movie/u1/p1/342521.mp4", candidates[1])
+    }
 }
