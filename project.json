@@ -15,8 +15,8 @@
   "downloadUrl": "https://github.com/jonasmikea/JMTV/releases/latest/download/JMTV.apk",
   "sourceUrl": "https://github.com/jonasmikea/JMTV",
   "instructions": [
-    "Baixe o arquivo JMTV.apk na página oficial para seu Android TV, Google TV, Fire TV, TV Box ou celular Android.",
-    "Permita a instalação de apps desconhecidos se solicitado pelo sistema e conclua a instalação.",
+    "Na TV Box, Fire TV ou Android TV: abra o app Downloader, digite o código 6465510 (ou aftv.news/6465510) e aperte Go.",
+    "No celular ou tablet Android: baixe o arquivo JMTV.apk na página oficial e autorize a instalação de apps desconhecidos se solicitado.",
     "Abra o JMTV e adicione sua própria lista IPTV (Xtream Codes, M3U ou Portal Stalker)."
   ]
 }

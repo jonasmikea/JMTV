@@ -277,6 +277,11 @@ h1, h2, h3, .brand-name {
   color: var(--text);
 }
 
+.meta-accent {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
 /* Interactive TV Preview Frame */
 .hero-stage {
   display: flex;
@@ -670,6 +675,41 @@ h1, h2, h3, .brand-name {
 
 .step-action {
   margin-top: 14px !important;
+}
+
+.downloader-code-box {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.downloader-code-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.downloader-code-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.downloader-code-num {
+  font-family: "Outfit", ui-monospace, monospace;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .copy-box {
