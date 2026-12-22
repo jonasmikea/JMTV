@@ -110,13 +110,21 @@ fun PlaylistLoadingOverlay() {
             Modifier.alpha(enter.value).widthIn(max = 760.dp).padding(horizontal = DS.PageX),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // T-137: the emblem turns slowly (still with Motion: off), the wordmark stays beside it
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            // T-137: the emblem turns slowly (still with Motion: off), the JMTV wordmark stays beside it
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 BrandMark(Modifier.size(96.dp).rotate(if (moving) spin else 0f))
-                BrandWordmark(Modifier.height(34.dp))
+                BrandWordmark()
             }
-            Spacer(Modifier.height(40.dp))
-            Text("Playlist wird geladen", color = Color.White.copy(alpha = 0.92f), fontSize = DS.TextSection, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp)
+            Spacer(Modifier.height(36.dp))
+            Text(
+                "Carregando um mundo de filmes, séries e canais no seu JMTV!",
+                color = Color.White.copy(alpha = 0.94f),
+                fontSize = DS.TextSection,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 0.3.sp,
+                textAlign = TextAlign.Center,
+                raw = true
+            )
             Spacer(Modifier.height(8.dp))
             Crossfade(PlaylistStore.phase, animationSpec = tween(if (moving) 450 else 0), label = "phase") { p ->
                 Text(p, color = Muted, fontSize = DS.TextLead)
@@ -155,11 +163,13 @@ fun PlaylistLoadingOverlay() {
                 Spacer(Modifier.height(24.dp))
                 SlowHint(onChoose = { PlaylistStore.requestLanguageChoice() }, onClose = { hintClosed = true; runCatching { holder.requestFocus() } })
             }
-            Spacer(Modifier.height(30.dp))
-            Text(
-                if (hint) "Noch einmal Zurück drücken zum Abbrechen" else "Deine Angaben sind gespeichert – bei einer Unterbrechung geht es beim nächsten Start weiter.",
-                color = if (hint) Accent2 else Muted.copy(alpha = 0.85f), fontSize = DS.TextHint, textAlign = TextAlign.Center
-            )
+            if (hint) {
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    "Noch einmal Zurück drücken zum Abbrechen",
+                    color = Accent2, fontSize = DS.TextHint, textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

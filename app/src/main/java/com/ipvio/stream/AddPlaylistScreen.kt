@@ -217,7 +217,7 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             BrandMark(Modifier.size(44.dp))
-                            Text("IPVIO", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("JMTV", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, raw = true)
                         }
                         Text("Playlist hinzufügen", color = Color.White, fontSize = DS.TextSection, fontWeight = FontWeight.Bold)
                         ListButton("Manuell eingeben", Modifier.fillMaxWidth().focusRequester(hubFocus), primary = true) { manual = true }
@@ -337,7 +337,7 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BrandMark(Modifier.size(36.dp))
-                    Text("IPVIO", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("JMTV", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, raw = true)
                     Text("Playlist hinzufügen", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 14.dp))
                 }
                 // Many new users ask which link to enter: say clearly that the app brings no content of its own
@@ -644,9 +644,9 @@ private fun ModeTab(text: String, selected: Boolean, modifier: Modifier = Modifi
     }
 }
 
-/** Tinted pill action button for the Add Playlist footer (e.g. accent Add vs tinted red Cancel). */
+/** Tinted pill action button for screen footers (e.g. accent primary action vs tinted red Cancel). */
 @Composable
-private fun ActionPillButton(
+internal fun ActionPillButton(
     text: String,
     bg: Color,
     ink: Color,

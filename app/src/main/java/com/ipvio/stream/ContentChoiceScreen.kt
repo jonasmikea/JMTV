@@ -6,8 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed as listItemsIndexed
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -82,8 +83,7 @@ fun ContentPicker(ask: PlaylistStore.ContentAsk) {
         ) else ContentCategories(
             ask, excluded, keptCategories = kept.first, backHint = backHint,
             onExcluded = { excluded = it },
-            onLoad = { ask.choose(excluded) },
-            onAll = { ask.choose(emptySet()) }
+            onLoad = { ask.choose(excluded) }
         )
     }
 }
@@ -148,40 +148,28 @@ private sealed class CatTile {
 @Composable
 private fun ContentCategories(
     ask: PlaylistStore.ContentAsk, excluded: Set<String>, keptCategories: Int,
-    backHint: Boolean, onExcluded: (Set<String>) -> Unit, onLoad: () -> Unit, onAll: () -> Unit
+    backHint: Boolean, onExcluded: (Set<String>) -> Unit, onLoad: () -> Unit
 ) {
     val nf = remember { NumberFormat.getIntegerInstance(Lang.locale()) }
     val go = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(150); runCatching { go.requestFocus() } }
     val cats = ask.cats
     val byName = remember(ask) { cats.associateBy { it.name } }
-    val keys = remember(ask) { cats.associate { it.name to ContentChoiceLogic.searchKey(it.name) } }
     val layout = remember(ask) { ContentChoiceLogic.folders(cats.map { it.name }) }
     val fresh = remember(ask) { ContentChoiceLogic.newCategories(cats, ask.known).map { it.name }.toHashSet() }
-    var query by remember { mutableStateOf("") }
-    var applied by remember { mutableStateOf("") }
-    LaunchedEffect(query) { delay(250); applied = query }   // a short pause after typing, so thousands of names are filtered once
-    var kind by remember { mutableStateOf<Kind?>(null) }
-    var onlyNew by remember { mutableStateOf(false) }
     var openFolder by remember { mutableStateOf<String?>(null) }
     var lastOpened by remember { mutableStateOf<String?>(null) }
     BackHandler(enabled = openFolder != null) { openFolder = null }
-    val searching = applied.isNotBlank()
-    // Names that pass the type filter, the search (every typed word must be part of the name) and "new only"
-    val visible = remember(applied, kind, onlyNew, ask) {
-        ContentChoiceLogic.visible(cats, keys, kind, applied).let { l -> if (onlyNew) l.filter { it in fresh } else l }
-    }
-    val visibleSet = remember(visible) { visible.toHashSet() }
     fun entries(n: String) = byName[n]?.count ?: 0
     val folderOf = remember(layout) { layout.first.associateBy { it.label } }
-    val tiles = remember(visibleSet, openFolder, searching, ask) {
+    val tiles = remember(openFolder, ask) {
         val of = openFolder?.let { folderOf[it] }
-        if (of != null) of.members.filter { it in visibleSet }.sortedByDescending { entries(it) }.map { CatTile.Cat(it) }
-        else if (searching || onlyNew) visible.sortedByDescending { entries(it) }.map { CatTile.Cat(it) }
+        if (of != null) of.members.sortedByDescending { entries(it) }.map { CatTile.Cat(it) }
         else {
-            val fs = layout.first.map { f -> CatTile.Folder(f.label, f.members.filter { it in visibleSet }) }.filter { it.members.isNotEmpty() }
+            val fs = layout.first.filter { it.members.isNotEmpty() }
+                .map { f -> CatTile.Folder(f.label, f.members) }
                 .sortedByDescending { f -> f.members.sumOf { entries(it) } }
-            fs + layout.second.filter { it in visibleSet }.sortedByDescending { entries(it) }.map { CatTile.Cat(it) }
+            fs + layout.second.sortedByDescending { entries(it) }.map { CatTile.Cat(it) }
         }
     }
     // What "Select all" / "Select none" act on: the tiles shown (the categories of a folder tile included)
@@ -201,7 +189,7 @@ private fun ContentCategories(
     }
     Column(
         Modifier.widthIn(max = 1280.dp).fillMaxHeight().padding(horizontal = DS.PageX, vertical = DS.PageY),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Kategorien auswählen", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
@@ -211,18 +199,17 @@ private fun ContentCategories(
             }
         }
         Text(
-            "Das sind alle Kategorien der Playlist. Gib Zeichen oder Präfixe ein, zum Beispiel „DE |“ oder „24/7“, und wähle die gefundenen Kategorien mit „Alle auswählen“ oder „Keine auswählen“. Mit OK wählst du eine Kategorie ab. Einen Ordner öffnest du mit OK, mit OK gehalten wählst du ihn ganz an oder ab. Die größten stehen zuerst.",
-            color = Muted, fontSize = 15.sp, lineHeight = 18.sp
+            "Escolha as categorias que deseja carregar. OK abre uma pasta; segure OK para marcar ou desmarcar tudo.",
+            color = Muted, fontSize = 15.sp, lineHeight = 20.sp, raw = true
         )
         if (fresh.isNotEmpty()) Text(
             nf.format(fresh.size) + " neue Kategorien seit deiner letzten Auswahl. Sie bleiben gewählt, bis du sie abwählst.",
             color = Accent2, fontSize = 15.sp
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            FocusButton("Laden", Modifier.focusRequester(go), primary = true, compact = true) { if (keptCategories > 0) onLoad() }
+            if (openFolder != null) FocusButton("Zurück", compact = true) { openFolder = null }
             FocusButton("Alle auswählen", compact = true) { onExcluded(ContentChoiceLogic.setKept(excluded, shownNames, keep = true)) }
             FocusButton("Keine auswählen", compact = true) { onExcluded(ContentChoiceLogic.setKept(excluded, shownNames, keep = false)) }
-            FocusButton("Alles laden", compact = true) { onAll() }
             Text(
                 if (backHint) "Noch einmal Zurück drücken zum Abbrechen"
                 else if (keptCategories == 0) "Bitte mindestens eine Kategorie wählen."
@@ -230,21 +217,13 @@ private fun ContentCategories(
                 color = if (keptCategories == 0) DS.Error else Accent2, fontSize = 15.sp
             )
         }
-        Field(query, { query = it }, "Kategorien suchen, z. B. EU | DE", height = 40.dp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            for ((label, k) in listOf("Alle" to null, "Live TV" to Kind.LIVE, "Filme" to Kind.MOVIE, "Serien" to Kind.SERIES)) {
-                FocusButton(label, primary = kind == k, compact = true) { kind = k }
-            }
-            if (fresh.isNotEmpty()) FocusButton("Neue Kategorien", primary = onlyNew, compact = true) { onlyNew = !onlyNew }
-            Text(nf.format(shownNames.size) + " Kategorien", color = Muted, fontSize = 15.sp)
-        }
         if (tiles.isEmpty()) Text("Keine Kategorie gefunden", color = Muted, fontSize = 15.sp)
-        LazyVerticalGrid(
-            GridCells.Fixed(4), Modifier.weight(1f),
+        LazyColumn(
+            Modifier.weight(1f).widthIn(max = 460.dp).fillMaxWidth(),
             contentPadding = PaddingValues(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            itemsIndexed(tiles, key = { _, t -> t.key }) { i, t ->
+            listItemsIndexed(tiles, key = { _, t -> t.key }) { i, t ->
                 val first = if (i == 0) Modifier.focusRequester(firstTile) else Modifier
                 when (t) {
                     is CatTile.Folder -> {
@@ -268,6 +247,19 @@ private fun ContentCategories(
                     }
                 }
             }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ActionPillButton(
+                "Laden",
+                bg = if (keptCategories > 0) Accent1 else Surf,
+                ink = if (keptCategories > 0) OnAccent else Muted,
+                line = if (keptCategories > 0) Accent1 else DS.Hairline,
+                modifier = Modifier.focusRequester(go)
+            ) { if (keptCategories > 0) onLoad() }
         }
     }
 }
