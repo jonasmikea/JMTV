@@ -52,6 +52,16 @@ object SubSearchLogic {
     fun langs(subLang: String, uiLang: String): List<String> =
         listOf(subLang, uiLang, "en").map { it.trim().lowercase().take(2) }.filter { it.length == 2 && it.all(Char::isLetter) }.distinct()
 
+    /**
+     * Splits [q] into a dedicated primary-language request plus a fallback request when a non-English primary language
+     * (such as Portuguese) is combined with fallback languages (like English). Without splitting, high-download English
+     * subtitles often fill the provider's page limit and crowd out Portuguese results completely.
+     */
+    fun splitByPriority(q: Query): List<Query> {
+        if (q.langs.size <= 1 || q.langs.first() == "en") return listOf(q)
+        return listOf(q.copy(langs = listOf(q.langs.first())), q.copy(langs = q.langs.drop(1)))
+    }
+
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     /**
@@ -79,11 +89,11 @@ object SubSearchLogic {
     }
 
     /**
-     * SubDL language codes for the wanted ISO 639-1 [langs]. SubDL lists Portuguese twice: "PT" (Portugal) and
-     * "BR_PT" (Brazil), so "pt" asks for both. [sdLang] maps both answers back to "pt". Other codes are only uppercased.
+     * SubDL language codes for the wanted ISO 639-1 [langs]. SubDL lists Portuguese twice: "BR_PT" (Brazil) and
+     * "PT" (Portugal), so "pt" asks for both with Brazilian Portuguese first. [sdLang] preserves "pt-br" vs "pt-pt".
      */
     fun sdLanguages(langs: List<String>): String =
-        langs.flatMap { if (it == "pt") listOf("PT", "BR_PT") else listOf(it.uppercase()) }.distinct().joinToString(",")
+        langs.flatMap { if (it == "pt") listOf("BR_PT", "PT") else listOf(it.uppercase()) }.distinct().joinToString(",")
 
     fun sdSearchUrl(q: Query, key: String): String {
         val sb = StringBuilder(SD_API).append("?api_key=").append(enc(cleanKey(key)))
@@ -162,16 +172,21 @@ object SubSearchLogic {
     private val TAG_SE = Regex("""(?i)\bS(\d{1,3})\s*E(\d{1,4})\b""")
 
     /**
-     * Language code of a SubDL subtitle, ISO 639-1 lowercase. "language" is mostly a code ("EN"), sometimes with a
-     * region ("BR_PT"); otherwise the English name in "lang" ("english", "brazillian portuguese") is used.
+     * Language code of a SubDL subtitle, ISO 639-1 lowercase (preserving "pt-br" / "pt-pt" for Portuguese).
+     * "language" is mostly a code ("EN"), sometimes with a region ("BR_PT"); otherwise the English name in "lang"
+     * ("english", "brazillian-portuguese") is used.
      */
     fun sdLang(s: JSONObject): String {
         val code = s.optString("language").trim().lowercase()
+        val name = s.optString("lang").trim().lowercase()
         val parts = code.split('_', '-').filter { it.length == 2 && it.all(Char::isLetter) }
-        // "br_pt" (Brazilian Portuguese) → "pt"; "br" alone would read as Breton
+        // Preserve Brazilian Portuguese ("pt-br") vs Portugal ("pt-pt") so PT-BR ranks above PT-PT
+        if ((parts.size == 2 && ((parts[0] == "br" && parts[1] == "pt") || (parts[0] == "pt" && parts[1] == "br")))
+            || (name.contains("brazil") && name.contains("portug"))) return "pt-br"
+        if (code == "pt" && name == "portuguese") return "pt-pt"
         if (parts.size == 2 && parts[0] == "br") return parts[1]
         parts.firstOrNull { it in ISO }?.let { return it }
-        return byName(s.optString("lang")) ?: code.take(5)
+        return byName(name) ?: code.take(5)
     }
 
     private val ISO by lazy { java.util.Locale.getISOLanguages().toSet() }
@@ -208,15 +223,32 @@ object SubSearchLogic {
         return p.takeIf { Regex("""^/subtitle/[A-Za-z0-9._-]+\.zip$""").matches(it) }
     }
 
+    /** Within Portuguese, prefer Brazilian Portuguese ("pt-br") over generic ("pt") over Portugal ("pt-pt"). */
+    private fun ptVariantRank(lang: String): Int = when (lang.lowercase()) {
+        "pt-br" -> 0
+        "pt" -> 1
+        "pt-pt" -> 2
+        else -> 0
+    }
+
     /**
-     * Only wanted languages, best first: language order, release name fits the title ([q]), single episode before
-     * season pack, not for the hard of
-     * hearing unless [ccPref], more downloads, OpenSubtitles before SubDL.
+     * Only wanted languages, best first: language order, release name fits the title ([q]), Brazilian Portuguese before
+     * European Portuguese, single episode before season pack, full subtitle before forced, not for the hard of hearing
+     * unless [ccPref], more downloads, OpenSubtitles before SubDL.
      */
     fun rank(hits: List<Hit>, q: Query, ccPref: Boolean): List<Hit> {
         fun li(h: Hit) = q.langs.indexOf(h.lang.take(2))
         return hits.distinctBy { it.provider + it.ref }.filter { li(it) >= 0 }.sortedWith(
-            compareBy<Hit>({ li(it) }, { if (fits(it.release, q)) 0 else 1 }, { if (it.pack) 1 else 0 }, { if (FORCED.containsMatchIn(it.release)) 1 else 0 }, { if (it.hi == ccPref) 0 else 1 }, { -it.downloads }, { if (it.provider == OS) 0 else 1 })
+            compareBy<Hit>(
+                { li(it) },
+                { if (fits(it.release, q)) 0 else 1 },
+                { ptVariantRank(it.lang) },
+                { if (it.pack) 1 else 0 },
+                { if (FORCED.containsMatchIn(it.release)) 1 else 0 },
+                { if (it.hi == ccPref) 0 else 1 },
+                { -it.downloads },
+                { if (it.provider == OS) 0 else 1 }
+            )
         )
     }
 
@@ -264,18 +296,25 @@ object SubSearchLogic {
                 all.add(name to (readUpTo(z, max) ?: continue))
             }
         }
+        val wantPtBr = lang.lowercase().let { it == "pt-br" || it == "pt" }
         fun score(n: String): Int {
-            val words = n.lowercase().substringBeforeLast('.').split(Regex("""[^a-z]+""")).toSet()
-            return (if (ep?.containsMatchIn(n) == true) 4 else 0) + (if (words.any { it in tags }) 2 else if (words.any { it in OTHER_LANG && it !in tags }) -2 else 0)
+            val base = n.lowercase().substringBeforeLast('.')
+            val words = base.split(Regex("""[^a-z]+""")).toSet()
+            val langScore = if (words.any { it in tags }) 2 else if (words.any { it in OTHER_LANG && it !in tags }) -2 else 0
+            val brBonus = if (wantPtBr && (PT_BR_TAG.containsMatchIn(base) || words.any { it in PT_BR_WORDS })) 1 else 0
+            return (if (ep?.containsMatchIn(n) == true) 4 else 0) + langScore + brBonus
         }
         return all.maxWithOrNull(compareBy<Pair<String, ByteArray>>({ score(it.first) }, { it.second.size }))
     }
 
+    private val PT_BR_TAG = Regex("""(?i)(?:^|[^a-z])(?:pt[\W_]?br|br[\W_]?pt)(?:[^a-z]|$)""")
+    private val PT_BR_WORDS = setOf("ptbr", "pob", "pb", "brazilian", "brazillian", "brasil", "br")
+
     /** Words that mark a language in file names ("…-por.srt", "….English.srt"). */
     private val OTHER_LANG = setOf(
-        "ara", "ar", "por", "pt", "spa", "es", "fre", "fra", "fr", "ger", "deu", "de", "ita", "it", "rus", "ru", "tur", "tr",
+        "ara", "ar", "por", "pt", "pob", "pb", "ptbr", "spa", "es", "fre", "fra", "fr", "ger", "deu", "de", "ita", "it", "rus", "ru", "tur", "tr",
         "chi", "zho", "jpn", "kor", "pol", "dut", "nld", "swe", "nor", "dan", "fin", "gre", "ell", "heb", "hun", "cze", "ces",
-        "rum", "ron", "bul", "hrv", "srp", "bos", "eng", "en", "english", "portuguese", "spanish", "french", "german", "italian", "arabic"
+        "rum", "ron", "bul", "hrv", "srp", "bos", "eng", "en", "english", "portuguese", "brazilian", "spanish", "french", "german", "italian", "arabic"
     )
 
     private fun langTags(code: String): Set<String> {
@@ -283,7 +322,11 @@ object SubSearchLogic {
         if (c.length != 2) return emptySet()
         val l = java.util.Locale.forLanguageTag(c)
         return setOfNotNull(c, runCatching { l.isO3Language }.getOrNull(), l.getDisplayLanguage(java.util.Locale.ENGLISH).lowercase().takeIf { it.isNotBlank() }) +
-            (when (c) { "de" -> setOf("ger"); "fr" -> setOf("fre"); "nl" -> setOf("dut"); "zh" -> setOf("chi"); "cs" -> setOf("cze"); "ro" -> setOf("rum"); "el" -> setOf("gre"); else -> emptySet() })
+            (when (c) {
+                "pt" -> setOf("pb", "pob", "ptbr", "brazilian", "brazillian", "brasil", "br", "portugues")
+                "de" -> setOf("ger"); "fr" -> setOf("fre"); "nl" -> setOf("dut"); "zh" -> setOf("chi"); "cs" -> setOf("cze"); "ro" -> setOf("rum"); "el" -> setOf("gre")
+                else -> emptySet()
+            })
     }
 
     /** Up to [max] bytes of the current entry; null if larger (readNBytes needs a newer Android). */
@@ -319,5 +362,14 @@ object SubSearchLogic {
         else -> "%d.%dM".format(n / 1_000_000, n % 1_000_000 / 100_000)
     }
 
-    fun langName(code: String): String = java.util.Locale.forLanguageTag(code.take(2)).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { code.uppercase() }
+    fun langName(code: String): String = when (code.lowercase()) {
+        "pt-br" -> "Português (BR)"
+        "pt-pt" -> "Português (PT)"
+        "pt" -> "Português"
+        "en" -> "Inglês"
+        "es" -> "Espanhol"
+        else -> java.util.Locale.forLanguageTag(code.take(2)).getDisplayLanguage(java.util.Locale.forLanguageTag("pt-BR"))
+            .replaceFirstChar { it.uppercase() }
+            .ifBlank { code.uppercase() }
+    }
 }

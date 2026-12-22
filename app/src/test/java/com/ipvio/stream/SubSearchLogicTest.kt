@@ -43,10 +43,10 @@ class SubSearchLogicTest {
     }
 
     @Test fun subdlAsksForBothPortugueseVariants() {
-        assertEquals("PT,BR_PT", SubSearchLogic.sdLanguages(listOf("pt")))
-        assertEquals("PT,BR_PT,EN", SubSearchLogic.sdLanguages(listOf("pt", "en")))
+        assertEquals("BR_PT,PT", SubSearchLogic.sdLanguages(listOf("pt")))
+        assertEquals("BR_PT,PT,EN", SubSearchLogic.sdLanguages(listOf("pt", "en")))
         assertEquals("DE,EN", SubSearchLogic.sdLanguages(listOf("de", "en")))
-        assertTrue(SubSearchLogic.sdSearchUrl(movie.copy(langs = listOf("pt", "en")), "k").contains("&languages=PT%2CBR_PT%2CEN&"))
+        assertTrue(SubSearchLogic.sdSearchUrl(movie.copy(langs = listOf("pt", "en")), "k").contains("&languages=BR_PT%2CPT%2CEN&"))
         // other languages keep the old address
         assertTrue(SubSearchLogic.sdSearchUrl(movie, "k").contains("&languages=DE%2CEN&"))
     }
@@ -54,10 +54,11 @@ class SubSearchLogicTest {
     @Test fun brazilianSubdlHitsRankAsPortuguese() {
         val q = movie.copy(langs = listOf("pt", "en"))
         val body = """{"status":true,"subtitles":[
-          {"release_name":"Example.Movie.2010","language":"BR_PT","lang":"brazillian_portuguese","url":"/subtitle/1-2.zip"},
+          {"release_name":"Example.Movie.2010","language":"PT","lang":"portuguese","url":"/subtitle/5-6.zip"},
+          {"release_name":"Example.Movie.2010","language":"BR_PT","lang":"brazillian-portuguese","url":"/subtitle/1-2.zip"},
           {"release_name":"Example.Movie.2010","language":"EN","url":"/subtitle/3-4.zip"}]}"""
         val ranked = SubSearchLogic.rank(SubSearchLogic.sdHits(body, q), q, false)
-        assertEquals(listOf("pt", "en"), ranked.map { it.lang })
+        assertEquals(listOf("pt-br", "pt-pt", "en"), ranked.map { it.lang })
     }
 
     @Test fun openSubtitlesHitsSkipMachineTranslationAndMultiCd() {
@@ -170,5 +171,42 @@ class SubSearchLogicTest {
 
     @Test fun openSubtitlesUrlIsUnchangedWithoutPortuguese() {
         assertEquals(SubSearchLogic.osSearchUrl(movie), SubSearchLogic.osSearchUrl(movie, regional = false))
+    }
+
+    @Test fun portugueseBrazilRanksAbovePortugalAndEnglish() {
+        fun h(p: String, ref: String, lang: String, dl: Int) =
+            SubSearchLogic.Hit(p, ref, lang, "Example.Movie.2010.1080p", false, dl, "srt")
+        val q = movie.copy(langs = listOf("pt", "en"))
+        val hits = listOf(
+            h(SubSearchLogic.OS, "en-popular", "en", 50000),
+            h(SubSearchLogic.OS, "pt-pt-popular", "pt-pt", 9000),
+            h(SubSearchLogic.SD, "pt-br-subdl", "pt-br", 0),
+            h(SubSearchLogic.OS, "pt-br-os", "pt-br", 40)
+        )
+        val ranked = SubSearchLogic.rank(hits, q, false)
+        assertEquals(listOf("pt-br-os", "pt-br-subdl", "pt-pt-popular", "en-popular"), ranked.map { it.ref })
+    }
+
+    @Test fun splitByPrioritySeparatesPortugueseFromEnglishFallback() {
+        val ptEn = movie.copy(langs = listOf("pt", "en"))
+        val parts = SubSearchLogic.splitByPriority(ptEn)
+        assertEquals(2, parts.size)
+        assertEquals(listOf("pt"), parts[0].langs)
+        assertEquals(listOf("en"), parts[1].langs)
+        assertEquals(1, SubSearchLogic.splitByPriority(episode).size)
+        assertEquals(1, SubSearchLogic.splitByPriority(movie.copy(langs = listOf("en", "pt"))).size)
+    }
+
+    @Test fun zipPrefersBrazilianPortugueseAndLangNameIsClear() {
+        val pack = ByteArrayOutputStream()
+        ZipOutputStream(pack).use { z ->
+            z.putNextEntry(ZipEntry("Show.S01E01.eng.srt")); z.write(ByteArray(900)); z.closeEntry()
+            z.putNextEntry(ZipEntry("Show.S01E01.por.srt")); z.write(ByteArray(850)); z.closeEntry()
+            z.putNextEntry(ZipEntry("Show.S01E01.pt-BR.srt")); z.write(ByteArray(700)); z.closeEntry()
+        }
+        assertEquals("Show.S01E01.pt-BR.srt", SubSearchLogic.fromZip(pack.toByteArray(), 1, 1, "pt-br")!!.first)
+        assertEquals("Português (BR)", SubSearchLogic.langName("pt-br"))
+        assertEquals("Português (PT)", SubSearchLogic.langName("pt-pt"))
+        assertEquals("Inglês", SubSearchLogic.langName("en"))
     }
 }

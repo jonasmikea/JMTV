@@ -27,8 +27,13 @@ object MdbListApi {
     private const val KEY = "key"
     private const val CACHE_DIR = "mdblist"
 
-    /** True when a key is stored (drives the detail line and the settings row). */
-    var hasKey by mutableStateOf(false)
+    private fun builtInKey(): String = MdbListLogic.cleanKey(BuildConfig.MDBLIST_KEY)
+
+    /** True when either a user key is stored or a built-in key was provided via secrets.properties. */
+    var hasKey by mutableStateOf(builtInKey().isNotEmpty())
+        private set
+    /** True only when the user entered their own key on this device (controls the remove button). */
+    var hasOwnKey by mutableStateOf(false)
         private set
     @Volatile private var inited = false
     @Volatile private var key: String? = null
@@ -42,13 +47,16 @@ object MdbListApi {
     fun init(c: Context) {
         if (inited) return
         inited = true
-        hasKey = !prefs(c).getString(KEY, null).isNullOrEmpty()
+        val own = !prefs(c).getString(KEY, null).isNullOrEmpty()
+        hasOwnKey = own
+        hasKey = own || builtInKey().isNotEmpty()
     }
 
     private fun loadKey(c: Context): String {
         key?.let { return it }
-        val enc = prefs(c).getString(KEY, null) ?: return ""
-        val k = MdbListLogic.cleanKey(Secrets.decrypt(enc).orEmpty())
+        val enc = prefs(c).getString(KEY, null)
+        val own = if (enc != null) MdbListLogic.cleanKey(Secrets.decrypt(enc).orEmpty()) else ""
+        val k = own.ifEmpty { builtInKey() }
         key = k
         return k
     }
@@ -62,15 +70,15 @@ object MdbListApi {
         if (k.isEmpty()) { clearKey(c); return true }
         val enc = Secrets.encrypt(k) ?: return false
         if (!prefs(c).edit().putString(KEY, enc).commit()) return false
-        key = k; hasKey = true; inited = true; pausedUntil = 0L
+        key = k; hasOwnKey = true; hasKey = true; inited = true; pausedUntil = 0L
         clearCache(c)
         return true
     }
 
-    /** Removes the key and the cached ratings. Does not touch the TMDB or OMDb keys. T-211: also removes the MDBList lists. */
+    /** Removes the user key and the cached ratings (built-in key from secrets.properties still applies if present). */
     fun clearKey(c: Context) {
         prefs(c).edit().remove(KEY).commit()
-        key = null; hasKey = false; inited = true; pausedUntil = 0L
+        key = null; hasOwnKey = false; hasKey = builtInKey().isNotEmpty(); inited = true; pausedUntil = 0L
         clearCache(c)
         MdbListLists.clearAll(c)
     }
