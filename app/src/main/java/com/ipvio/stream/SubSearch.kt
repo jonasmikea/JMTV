@@ -41,40 +41,47 @@ object SubSearch {
 
     private fun get(r: Request): Pair<Int, String> = client.newCall(r).execute().use { it.code to (it.body?.string().orEmpty()) }
 
+    private fun searchOsOne(q: SubSearchLogic.Query): Pair<List<SubSearchLogic.Hit>, String?> = runCatching {
+        val regUrl = SubSearchLogic.osSearchUrl(q)
+        var (code, body) = get(osReq(regUrl).build())
+        // #208: if regional Portuguese codes fail or find nothing, ask again with the plain codes
+        val plainUrl = SubSearchLogic.osSearchUrl(q, regional = false)
+        if (plainUrl != regUrl && (code != 200 || SubSearchLogic.osHits(body).isEmpty())) {
+            val (c2, b2) = get(osReq(plainUrl).build())
+            if (c2 == 200) { code = c2; body = b2 }
+        }
+        if (code == 200) SubSearchLogic.osHits(body) to null else emptyList<SubSearchLogic.Hit>() to "$code"
+    }.getOrElse { emptyList<SubSearchLogic.Hit>() to errName(it) }
+
+    private fun searchSdOne(q: SubSearchLogic.Query): Pair<List<SubSearchLogic.Hit>, String?> = runCatching {
+        val (code, body) = get(Request.Builder().url(SubSearchLogic.sdSearchUrl(q, Config.SD_KEY)).build())
+        if (code == 200) {
+            val p = SubSearchLogic.sdParse(body, q)
+            // Diagnostics only: HTTP code and counts, never the address (it holds the key)
+            Log.i(TAG, "SubDL http=200 raw=${p.raw} kept=${p.hits.size} langs=${q.langs} episode=${q.isEpisode} tmdb=${q.tmdbId > 0} error=${p.error}")
+            p.hits to p.error
+        } else {
+            Log.i(TAG, "SubDL http=$code langs=${q.langs}")
+            emptyList<SubSearchLogic.Hit>() to SubSearchLogic.sdHttpError(code, body)
+        }
+    }.getOrElse { emptyList<SubSearchLogic.Hit>() to errName(it) }
+
     suspend fun search(q: SubSearchLogic.Query): Result = withContext(Dispatchers.IO) {
         if (!hasKeys()) return@withContext Result(emptyList(), "Kein Schlüssel für die Untertitel-Suche. Einstellungen > API-Schlüssel")
         if (q.tmdbId <= 0 && q.title.isBlank()) return@withContext Result(emptyList(), "Titel unbekannt")
+        val queries = SubSearchLogic.splitByPriority(q)
         coroutineScope {
-            val os = async {
-                if (Config.OS_KEY.isEmpty()) null else runCatching {
-                    var (code, body) = get(osReq(SubSearchLogic.osSearchUrl(q)).build())
-                    // #208: the regional Portuguese codes are not confirmed: if they fail or find nothing, ask again with the plain codes
-                    val plainUrl = SubSearchLogic.osSearchUrl(q, regional = false)
-                    if (plainUrl != SubSearchLogic.osSearchUrl(q) && (code != 200 || SubSearchLogic.osHits(body).isEmpty())) {
-                        val (c2, b2) = get(osReq(plainUrl).build())
-                        if (c2 == 200) { code = c2; body = b2 }
-                    }
-                    if (code == 200) SubSearchLogic.osHits(body) to null else emptyList<SubSearchLogic.Hit>() to "$code"
-                }.getOrElse { emptyList<SubSearchLogic.Hit>() to errName(it) }
+            val osCalls = if (Config.OS_KEY.isEmpty()) emptyList() else queries.map { subQ -> async { searchOsOne(subQ) } }
+            val sdCalls = if (Config.SD_KEY.isEmpty()) emptyList() else queries.map { subQ -> async { searchSdOne(subQ) } }
+            val osRes = osCalls.map { it.await() }
+            val sdRes = sdCalls.map { it.await() }
+            val parts = buildList {
+                if (osRes.isNotEmpty()) add(SubSearchLogic.OS to (osRes.flatMap { it.first } to osRes.firstNotNullOfOrNull { it.second }))
+                if (sdRes.isNotEmpty()) add(SubSearchLogic.SD to (sdRes.flatMap { it.first } to sdRes.firstNotNullOfOrNull { it.second }))
             }
-            val sd = async {
-                if (Config.SD_KEY.isEmpty()) null else runCatching {
-                    val (code, body) = get(Request.Builder().url(SubSearchLogic.sdSearchUrl(q, Config.SD_KEY)).build())
-                    if (code == 200) {
-                        val p = SubSearchLogic.sdParse(body, q)
-                        // Diagnostics only: HTTP code and counts, never the address (it holds the key)
-                        Log.i(TAG, "SubDL http=200 raw=${p.raw} kept=${p.hits.size} episode=${q.isEpisode} tmdb=${q.tmdbId > 0} error=${p.error}")
-                        p.hits to p.error
-                    } else {
-                        Log.i(TAG, "SubDL http=$code")
-                        emptyList<SubSearchLogic.Hit>() to SubSearchLogic.sdHttpError(code, body)
-                    }
-                }.getOrElse { emptyList<SubSearchLogic.Hit>() to errName(it) }
-            }
-            val parts = listOfNotNull(os.await()?.let { SubSearchLogic.OS to it }, sd.await()?.let { SubSearchLogic.SD to it })
             val all = parts.flatMap { it.second.first }
             val hits = SubSearchLogic.rank(all, q, AppSettings.ccPref)
-            Log.i(TAG, "search found=${all.size} wanted=${hits.size} langs=${q.langs}")
+            Log.i(TAG, "search found=${all.size} wanted=${hits.size} langs=${q.langs} split=${queries.size}")
             val errs = parts.filter { it.second.second != null }.joinToString(" · ") { it.first + ": " + it.second.second }
             Result(hits, when {
                 hits.isNotEmpty() -> null

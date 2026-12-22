@@ -55,22 +55,26 @@ object Config {
         inited = true
     }
 
-    /** Keys for the online subtitle search (see [SubSearch]); empty = that service is not asked. */
-    @Volatile var OS_KEY: String = ""
+    /** Keys for the online subtitle search (see [SubSearch]); falls back to secrets.properties when none entered. */
+    @Volatile var OS_KEY: String = SubSearchLogic.cleanKey(BuildConfig.OPENSUBTITLES_KEY)
         private set
-    @Volatile var SD_KEY: String = ""
+    @Volatile var SD_KEY: String = SubSearchLogic.cleanKey(BuildConfig.SUBDL_KEY)
         private set
 
     @Synchronized
     fun initSubs(c: Context) {
         val p = prefs(c)
-        OS_KEY = SubSearchLogic.cleanKey(p.getString("opensubtitles", "").orEmpty())
-        SD_KEY = SubSearchLogic.cleanKey(p.getString("subdl", "").orEmpty())
+        val os = SubSearchLogic.cleanKey(p.getString("opensubtitles", "").orEmpty())
+        val sd = SubSearchLogic.cleanKey(p.getString("subdl", "").orEmpty())
+        OS_KEY = os.ifEmpty { SubSearchLogic.cleanKey(BuildConfig.OPENSUBTITLES_KEY) }
+        SD_KEY = sd.ifEmpty { SubSearchLogic.cleanKey(BuildConfig.SUBDL_KEY) }
     }
 
     fun saveSubs(c: Context, os: String, sd: String) {
-        OS_KEY = SubSearchLogic.cleanKey(os); SD_KEY = SubSearchLogic.cleanKey(sd)
-        prefs(c).edit().putString("opensubtitles", OS_KEY).putString("subdl", SD_KEY).apply()
+        val o = SubSearchLogic.cleanKey(os); val s = SubSearchLogic.cleanKey(sd)
+        prefs(c).edit().putString("opensubtitles", o).putString("subdl", s).apply()
+        OS_KEY = o.ifEmpty { SubSearchLogic.cleanKey(BuildConfig.OPENSUBTITLES_KEY) }
+        SD_KEY = s.ifEmpty { SubSearchLogic.cleanKey(BuildConfig.SUBDL_KEY) }
     }
 
     /**
@@ -78,7 +82,7 @@ object Config {
      * sent change; the others keep their stored value. Call on the main thread.
      */
     fun savePhoneKeys(c: Context, got: Map<String, String>) {
-        val m = PhoneImportLogic.mergeKeys(mapOf("tmdb" to ownTmdb(c), "omdb" to ownOmdb(c), "os" to OS_KEY, "sd" to SD_KEY), got)
+        val m = PhoneImportLogic.mergeKeys(mapOf("tmdb" to ownTmdb(c), "omdb" to ownOmdb(c), "os" to ownOs(c), "sd" to ownSd(c)), got)
         save(c, m["tmdb"].orEmpty(), m["omdb"].orEmpty())
         saveSubs(c, m["os"].orEmpty(), m["sd"].orEmpty())
     }
@@ -86,6 +90,8 @@ object Config {
     /** Entered key (for the input field); keys from secrets.properties are not shown. */
     fun ownTmdb(c: Context): String = clean(prefs(c).getString("tmdb", "").orEmpty())
     fun ownOmdb(c: Context): String = clean(prefs(c).getString("omdb", "").orEmpty())
+    fun ownOs(c: Context): String = SubSearchLogic.cleanKey(prefs(c).getString("opensubtitles", "").orEmpty())
+    fun ownSd(c: Context): String = SubSearchLogic.cleanKey(prefs(c).getString("subdl", "").orEmpty())
 }
 
 /** Checks a key with a small request to the service. */

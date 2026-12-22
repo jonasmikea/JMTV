@@ -91,6 +91,11 @@ jobs:
       - name: Build signed release APK
         if: steps.version.outputs.publish == 'true'
         env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+          OPENSUBTITLES_KEY: ${{ secrets.OPENSUBTITLES_KEY }}
+          SUBDL_KEY: ${{ secrets.SUBDL_KEY }}
+          MDBLIST_KEY: ${{ secrets.MDBLIST_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}

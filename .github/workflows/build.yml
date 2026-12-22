@@ -22,6 +22,11 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Build debug APK
         env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+          OPENSUBTITLES_KEY: ${{ secrets.OPENSUBTITLES_KEY }}
+          SUBDL_KEY: ${{ secrets.SUBDL_KEY }}
+          MDBLIST_KEY: ${{ secrets.MDBLIST_KEY }}
           # Trakt sign-in (T-031): the public client ID is built in, so the debug APK can sign in too
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
         run: ./gradlew --no-daemon assembleDebug
@@ -32,6 +37,11 @@ jobs:
       # T-134: fast test build (optimized like a release, debug key, test app ID) to measure the real load time
       - name: Build fast test APK
         env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+          OPENSUBTITLES_KEY: ${{ secrets.OPENSUBTITLES_KEY }}
+          SUBDL_KEY: ${{ secrets.SUBDL_KEY }}
+          MDBLIST_KEY: ${{ secrets.MDBLIST_KEY }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
         run: ./gradlew --no-daemon assembleFasttest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
