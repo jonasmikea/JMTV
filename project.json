@@ -1,21 +1,22 @@
 {
   "name": "JMTV",
-  "description": "Player IPTV gratuito e em português para Android TV, Google TV, Fire TV e Android, baseado no IPVIO Stream com recursos extras.",
-  "longDescription": "Aplicativo Android / Android TV (Kotlin + Jetpack Compose + Media3) de reprodução de listas IPTV (Xtream Codes, M3U e Stalker) com guia de TV (EPG), catch-up, gravação, filmes e séries, perfis, controle remoto pelo celular e sincronização. Baseado no IPVIO Stream (GPL-3.0) e adaptado para o ecossistema Projetos DEV-JM.",
+  "description": "Player IPTV gratuito e 100% em português para Android TV, Google TV, Fire TV, TV Box e Android.",
+  "longDescription": "Aplicativo Android / Android TV (Kotlin + Jetpack Compose + Media3) para reprodução de listas IPTV (Xtream Codes, M3U e Portal Stalker) com guia de TV (EPG), catch-up, gravação, catálogo enriquecido (TMDB, OMDb e MDBList), busca dedicada de legendas em Português (BR), perfis, controle remoto pelo celular e atualização automática.",
   "type": "download",
   "category": "Mídia",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "tags": ["android", "android-tv", "iptv", "player", "apk", "media3"],
   "icon": "tv",
   "platform": "Android / Android TV 7.0+",
   "featured": false,
   "published": false,
   "fileName": "JMTV.apk",
+  "demoUrl": "https://jonasmikea.github.io/JMTV/",
   "downloadUrl": "https://github.com/jonasmikea/JMTV/releases/latest/download/JMTV.apk",
   "sourceUrl": "https://github.com/jonasmikea/JMTV",
   "instructions": [
-    "Baixe o arquivo APK do JMTV para seu Android TV, Google TV, Fire TV ou celular Android.",
+    "Baixe o arquivo JMTV.apk na página oficial para seu Android TV, Google TV, Fire TV, TV Box ou celular Android.",
     "Permita a instalação de apps desconhecidos se solicitado pelo sistema e conclua a instalação.",
-    "Abra o JMTV e adicione sua própria lista IPTV (Xtream Codes, M3U ou Stalker)."
+    "Abra o JMTV e adicione sua própria lista IPTV (Xtream Codes, M3U ou Portal Stalker)."
   ]
 }

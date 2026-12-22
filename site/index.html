@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JMTV — Player IPTV gratuito para Android TV, TV Box e Android</title>
+  <meta name="description" content="Baixe a versão oficial do JMTV: reprodutor IPTV gratuito, 100% em português, para Android TV, Google TV, Fire TV, TV Box e Android. Suporte a Xtream, M3U, Stalker, legendas PT-BR e atualizações automáticas.">
+  <meta name="theme-color" content="#0B0F19">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JMTV — Player IPTV para Android TV, TV Box e Android">
+  <meta property="og:description" content="Gratuito, sem anúncios, 100% em português do Brasil, com capas, notas, legendas PT-BR e atualização automática.">
+  <meta property="og:image" content="https://jonasmikea.github.io/JMTV/assets/jmtv-mark.png">
+  <meta property="og:url" content="https://jonasmikea.github.io/JMTV/">
+  <link rel="icon" type="image/png" href="assets/jmtv-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#topo" aria-label="JMTV Início">
+        <img src="assets/jmtv-mark.png" alt="" width="34" height="34">
+        <span class="brand-name">JMTV</span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#recursos">Recursos</a>
+        <a href="#instalar">Como instalar</a>
+        <a href="#versao">Versão oficial</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="https://github.com/jonasmikea/JMTV/releases/latest/download/JMTV.apk" data-download-link>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span>Baixar APK</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section id="topo" class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Filmes, séries e canais ao vivo no ritmo do seu controle.</h1>
+          <p class="lead">
+            O <strong>JMTV</strong> é um reprodutor IPTV gratuito, sem anúncios e 100% em português do Brasil, feito para rodar liso em <strong>Android TV, Google TV, Fire TV, TV Box e celulares Android</strong>.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/jonasmikea/JMTV/releases/latest/download/JMTV.apk" data-download-link>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              <span>Baixar JMTV.apk</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#instalar">
+              <span>Como instalar na TV</span>
+            </a>
+          </div>
+
+          <dl class="hero-meta">
+            <div>
+              <dt>Versão oficial</dt>
+              <dd data-version-label>v1.0.3</dd>
+            </div>
+            <div>
+              <dt>Tamanho</dt>
+              <dd data-apk-size>~23 MB</dd>
+            </div>
+            <div>
+              <dt>Sistema</dt>
+              <dd>Android 7.0+</dd>
+            </div>
+            <div>
+              <dt>Licença</dt>
+              <dd>Gratuito · GPL-3.0</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-stage" aria-label="Prévia da interface do JMTV na TV">
+          <div class="tv-frame">
+            <div class="tv-screen">
+              <aside class="tv-sidebar" aria-hidden="true">
+                <img src="assets/jmtv-mark.png" alt="" width="24" height="24">
+                <span class="tv-dot active"></span>
+                <span class="tv-dot"></span>
+                <span class="tv-dot"></span>
+                <span class="tv-dot"></span>
+              </aside>
+              <div class="tv-canvas">
+                <div class="tv-topbar">
+                  <span class="tv-brand">JMTV</span>
+                  <span class="tv-clock" data-version-pill>Versão oficial v1.0.3</span>
+                </div>
+
+                <div class="tv-panel active" id="panel-catalogo" role="tabpanel" aria-labelledby="tab-catalogo">
+                  <div class="tv-spotlight">
+                    <div class="tv-spotlight-head">
+                      <span class="tv-pill-accent">Catálogo enriquecido</span>
+                      <span class="tv-meta-inline">TMDB · IMDb · Rotten Tomatoes · MDBList</span>
+                    </div>
+                    <h2>Capas, sinopses, elenco e notas automáticas</h2>
+                    <p>Seus filmes e séries ganham pôsteres em alta resolução, trailers na tela inicial e avaliações combinadas sem precisar configurar nada.</p>
+                    <div class="tv-cta-row">
+                      <span class="tv-btn-focus">Assistir agora</span>
+                      <span class="tv-btn-muted">Trailer</span>
+                      <span class="tv-btn-muted">Minha lista</span>
+                    </div>
+                  </div>
+                  <div class="tv-poster-strip" aria-hidden="true">
+                    <div class="poster p1"><span>4K · HDR</span></div>
+                    <div class="poster p2"><span>IMDb 8.6</span></div>
+                    <div class="poster p3"><span>Série · T2</span></div>
+                    <div class="poster p4"><span>Novo</span></div>
+                  </div>
+                </div>
+
+                <div class="tv-panel" id="panel-aovivo" role="tabpanel" aria-labelledby="tab-aovivo" hidden>
+                  <div class="tv-spotlight">
+                    <div class="tv-spotlight-head">
+                      <span class="tv-pill-accent">TV ao Vivo + EPG</span>
+                      <span class="tv-meta-inline">Xtream · M3U · Stalker · Failover</span>
+                    </div>
+                    <h2>Troca rápida de canais com guia completo</h2>
+                    <p>Troque de rota automaticamente quando um servidor oscilar, navegue pelo EPG, pause transmissões ao vivo e grave seus programas.</p>
+                  </div>
+                  <div class="tv-epg-list" aria-hidden="true">
+                    <div class="epg-row focused"><strong>01 · Cinema HD</strong><span>Em exibição · 21:00 – 23:10</span></div>
+                    <div class="epg-row"><strong>02 · Esportes 4K</strong><span>Ao vivo · Rodada principal</span></div>
+                    <div class="epg-row"><strong>03 · Notícias 24h</strong><span>Jornal da noite · Agora</span></div>
+                  </div>
+                </div>
+
+                <div class="tv-panel" id="panel-legendas" role="tabpanel" aria-labelledby="tab-legendas" hidden>
+                  <div class="tv-spotlight">
+                    <div class="tv-spotlight-head">
+                      <span class="tv-pill-accent">Legendas PT-BR</span>
+                      <span class="tv-meta-inline">OpenSubtitles + SubDL integrados</span>
+                    </div>
+                    <h2>Português do Brasil sempre no topo</h2>
+                    <p>Busca dedicada em Português dentro do player, priorizando legendas PT-BR acima de PT-PT e Inglês, sem resultados estrangeiros ocupando a lista.</p>
+                  </div>
+                  <div class="tv-epg-list" aria-hidden="true">
+                    <div class="epg-row focused"><strong>Português (BR) · 1080p.WEB-DL</strong><span>OpenSubtitles</span></div>
+                    <div class="epg-row"><strong>Português (BR) · BluRay.x264</strong><span>SubDL</span></div>
+                    <div class="epg-row"><strong>Português (PT) · 1080p.WEB</strong><span>OpenSubtitles</span></div>
+                  </div>
+                </div>
+
+                <div class="tv-panel" id="panel-celular" role="tabpanel" aria-labelledby="tab-celular" hidden>
+                  <div class="tv-spotlight">
+                    <div class="tv-spotlight-head">
+                      <span class="tv-pill-accent">Controle pelo celular</span>
+                      <span class="tv-meta-inline">Mesma rede Wi-Fi · Código de 4 dígitos</span>
+                    </div>
+                    <h2>Envie sua lista sem digitar no controle</h2>
+                    <p>Aponte a câmera do celular para o QR Code na TV, cole seu link M3U ou login Xtream em segundos e use o celular como controle remoto.</p>
+                  </div>
+                  <div class="tv-epg-list" aria-hidden="true">
+                    <div class="epg-row focused"><strong>1. Conecte no mesmo Wi-Fi</strong><span>Sem conta ou nuvem</span></div>
+                    <div class="epg-row"><strong>2. Digite o código da TV</strong><span>Envio instantâneo</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-tabs" role="tablist" aria-label="Telas do aplicativo">
+            <button class="stage-tab active" id="tab-catalogo" role="tab" aria-selected="true" aria-controls="panel-catalogo" type="button">Catálogo &amp; Notas</button>
+            <button class="stage-tab" id="tab-aovivo" role="tab" aria-selected="false" aria-controls="panel-aovivo" type="button">TV ao Vivo</button>
+            <button class="stage-tab" id="tab-legendas" role="tab" aria-selected="false" aria-controls="panel-legendas" type="button">Legendas PT-BR</button>
+            <button class="stage-tab" id="tab-celular" role="tab" aria-selected="false" aria-controls="panel-celular" type="button">Pelo Celular</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recursos" class="section border-top">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Pensado para funcionar bem desde o primeiro acesso.</h2>
+          <p class="section-lead">Sem telas confusas, sem propagandas e já configurado em português do Brasil para você conectar sua lista e assistir.</p>
+        </div>
+
+        <div class="feature-rows">
+          <article class="feature-row">
+            <div class="feature-title">
+              <svg class="ic-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+              <h3>Compatível com todas as listas principais</h3>
+            </div>
+            <p class="feature-body">
+              Suporte nativo a <strong>Xtream Codes</strong>, <strong>links M3U / M3U8</strong>, arquivos locais e <strong>Portal Stalker</strong>. Conta com failover automático de servidor, correção inteligente de rotas ao vivo e escolha simplificada de categorias antes de carregar.
+            </p>
+            <ul class="feature-tags">
+              <li>Xtream Codes</li>
+              <li>M3U / M3U8</li>
+              <li>Stalker</li>
+              <li>Media3 + FFmpeg</li>
+            </ul>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-title">
+              <svg class="ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M8 12h4M8 15h8M14 12h2"/></svg>
+              <h3>Legendas PT-BR e catálogo completo integrados</h3>
+            </div>
+            <p class="feature-body">
+              Busca online integrada com <strong>OpenSubtitles</strong> e <strong>SubDL</strong> usando consulta dedicada em Português (BR) para não perder espaço para legendas em inglês. Capas, sinopses, elenco, trailers e notas (IMDb, Rotten Tomatoes e MDBList) já funcionam de fábrica.
+            </p>
+            <ul class="feature-tags">
+              <li>Português (BR) prioritário</li>
+              <li>TMDB</li>
+              <li>OMDb</li>
+              <li>MDBList</li>
+            </ul>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-title">
+              <svg class="ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              <h3>Atualizações automáticas e perfis por pessoa</h3>
+            </div>
+            <p class="feature-body">
+              Quando uma nova versão sai no GitHub, o próprio JMTV avisa na tela e instala a atualização mantendo suas listas, favoritos e histórico intactos, com verificação de assinatura. Inclui perfis separados, controle parental com PIN, Modo Simplificado e backup pelo Wi-Fi ou Google Drive.
+            </p>
+            <ul class="feature-tags">
+              <li>Auto-update verificado</li>
+              <li>Perfis com PIN</li>
+              <li>Backup Wi-Fi / Drive</li>
+              <li>Sem anúncios</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="instalar" class="section border-top">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Instale em menos de dois minutos.</h2>
+          <p class="section-lead">Escolha o aparelho onde você vai usar o JMTV e siga o passo a passo.</p>
+        </div>
+
+        <div class="install-switch" role="tablist" aria-label="Tipo de aparelho">
+          <button class="install-tab active" id="inst-tab-tv" role="tab" aria-selected="true" aria-controls="inst-panel-tv" type="button">
+            Android TV · Google TV · Fire TV · TV Box
+          </button>
+          <button class="install-tab" id="inst-tab-phone" role="tab" aria-selected="false" aria-controls="inst-panel-phone" type="button">
+            Celular ou Tablet Android
+          </button>
+        </div>
+
+        <div class="install-panel" id="inst-panel-tv" role="tabpanel" aria-labelledby="inst-tab-tv">
+          <ol class="steps">
+            <li>
+              <strong>Abra o app Downloader ou navegador na TV</strong>
+              <p>Na Play Store ou Amazon Store da sua TV/Box, instale o aplicativo gratuito <em>Downloader by AFTVnews</em> (ou use um pen drive com o APK baixado no computador).</p>
+            </li>
+            <li>
+              <strong>Digite o endereço oficial do APK</strong>
+              <p>Cole ou digite o link direto abaixo no Downloader para baixar sempre a versão oficial mais recente:</p>
+              <div class="copy-box">
+                <code id="apk-url">https://github.com/jonasmikea/JMTV/releases/latest/download/JMTV.apk</code>
+                <button class="btn btn-secondary btn-sm" type="button" data-copy-target="apk-url">Copiar link</button>
+              </div>
+            </li>
+            <li>
+              <strong>Permita a instalação e adicione sua lista</strong>
+              <p>Autorize “Instalar apps desconhecidos” quando o Android solicitar, abra o <strong>JMTV</strong> e envie sua lista Xtream, M3U ou Stalker usando o QR Code pelo celular.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="install-panel" id="inst-panel-phone" role="tabpanel" aria-labelledby="inst-tab-phone" hidden>
+          <ol class="steps">
+            <li>
+              <strong>Baixe o arquivo JMTV.apk</strong>
+              <p>Toque no botão abaixo para fazer o download direto da versão oficial hospedada no GitHub Releases.</p>
+              <p class="step-action">
+                <a class="btn btn-primary btn-sm" href="https://github.com/jonasmikea/JMTV/releases/latest/download/JMTV.apk" data-download-link>
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+                  <span>Baixar JMTV.apk agora</span>
+                </a>
+              </p>
+            </li>
+            <li>
+              <strong>Confirme a instalação no Android</strong>
+              <p>Abra o arquivo baixado na pasta Downloads. Se o sistema pedir, ative a permissão para instalar aplicativos a partir do navegador.</p>
+            </li>
+            <li>
+              <strong>Conecte sua lista e aproveite</strong>
+              <p>Abra o JMTV, escolha Link M3U, Login Xtream ou Portal Stalker e selecione apenas as categorias que você quer carregar.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="versao" class="section border-top">
+      <div class="wrap release-band">
+        <div class="release-info">
+          <h2>Versão oficial pronta para uso.</h2>
+          <p class="release-sub">
+            <span data-release-title>JMTV v1.0.3</span>
+            <span aria-hidden="true">·</span>
+            <span data-release-date>Publicada no GitHub Releases</span>
+          </p>
+          <ul class="release-notes" data-release-notes>
+            <li>100% em português do Brasil com identidade visual JMTV em todo o aplicativo</li>
+            <li>Chaves de API integradas para TMDB, OMDb, MDBList, OpenSubtitles e SubDL</li>
+            <li>Busca dedicada de legendas priorizando Português (BR) no topo</li>
+            <li>Atualização automática integrada via GitHub Releases</li>
+          </ul>
+          <div class="release-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/jonasmikea/JMTV/releases/latest/download/JMTV.apk" data-download-link>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              <span>Baixar versão oficial</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/jonasmikea/JMTV/releases" target="_blank" rel="noopener noreferrer">
+              <span>Histórico de versões</span>
+            </a>
+          </div>
+        </div>
+        <aside class="release-aside" aria-label="Informações técnicas do APK">
+          <dl class="tech-list">
+            <div><dt>Pacote Android</dt><dd><code>com.jmtv.stream</code></dd></div>
+            <div><dt>Arquivo oficial</dt><dd><code>JMTV.apk</code></dd></div>
+            <div><dt>Versão atual</dt><dd data-version-label>v1.0.3</dd></div>
+            <div><dt>Tamanho do APK</dt><dd data-apk-size>~23 MB</dd></div>
+            <div><dt>Compatibilidade</dt><dd>Android / Android TV 7.0+</dd></div>
+            <div><dt>Código-fonte</dt><dd><a href="https://github.com/jonasmikea/JMTV" target="_blank" rel="noopener noreferrer">github.com/jonasmikea/JMTV</a></dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/jmtv-mark.png" alt="" width="24" height="24">
+        <strong>JMTV</strong>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Software livre sob licença GNU GPL-3.0</span>
+      </div>
+      <p class="disclaimer">
+        Aviso importante: o JMTV é exclusivamente um reprodutor de mídia. O aplicativo não fornece, hospeda nem comercializa canais, filmes, séries ou listas IPTV. Utilize apenas listas e acessos próprios com autorização.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
