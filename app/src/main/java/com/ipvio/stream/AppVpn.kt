@@ -32,7 +32,7 @@ object AppVpn {
 
     private var backend: GoBackend? = null
     private val tunnel = object : Tunnel {
-        override fun getName(): String = "ipvio"
+        override fun getName(): String = "JMTV"
         override fun onStateChange(newState: Tunnel.State) {
             state = if (newState == Tunnel.State.UP) St.ON else if (state != St.ERROR) St.OFF else state
         }
