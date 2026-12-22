@@ -61,7 +61,7 @@ object Backup {
 
     private val ALL = SyncLogic.Category.values().toSet()
 
-    fun file(c: Context): File = File(c.getExternalFilesDir(null) ?: c.filesDir, "ipvio_backup.json")
+    fun file(c: Context): File = File(c.getExternalFilesDir(null) ?: c.filesDir, "jmtv_backup.json")
 
     /** Copy of the data right before the last restore (internal storage, without playlists). */
     private fun safetyFile(c: Context): File = File(c.filesDir, "ipvio_before_restore.json")

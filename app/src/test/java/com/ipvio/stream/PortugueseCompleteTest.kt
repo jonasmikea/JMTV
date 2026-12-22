@@ -103,6 +103,13 @@ class PortugueseCompleteTest {
         assertEquals("Ajustar margens da tela (calibração)", I18nCore.translate("Bildschirmrand einstellen (Kalibrierung)", pt))
         assertEquals("https://api.github.com/repos/jonasmikea/JMTV/releases/latest", AppUpdate.DEFAULT_URL)
         assertEquals("https://github.com/jonasmikea/JMTV/releases/latest/download/update.json", AppUpdate.PRIMARY_URL)
+        // Brand rebrand to JMTV (zero IPVIO in PT-BR translations)
+        assertEquals("Sobre o JMTV", I18nCore.translate("Über IPVIO Stream", pt))
+        assertEquals("JMTV Navy", I18nCore.translate("IPVIO Navy", pt))
+        assertEquals("Diagnóstico JMTV", I18nCore.translate("IPVIO Diagnose", pt))
+        assertTrue(I18nCore.translate("IPVIO Stream ist nur ein Abspielgerät. Die App liefert selbst keine Sender, Filme, Serien und keine Playlist. Den Link oder die Zugangsdaten bekommst du von deinem IPTV-Anbieter oder aus deiner eigenen Quelle. Wir können dir keinen Link nennen.", pt).contains("JMTV"))
+        assertFalse(I18nCore.translate("IPVIO Stream ist nur ein Abspielgerät. Die App liefert selbst keine Sender, Filme, Serien und keine Playlist. Den Link oder die Zugangsdaten bekommst du von deinem IPTV-Anbieter oder aus deiner eigenen Quelle. Wir können dir keinen Link nennen.", pt).contains("IPVIO", ignoreCase = true))
+        assertFalse(I18nCore.translate("Gleicht Favoriten, Verlauf und Einstellungen zwischen deinen Geräten ab. Die App legt in deinem Google Drive den Ordner „IPVIO Stream Sync“ an und sieht nur diesen Ordner, sonst nichts.", pt).contains("IPVIO", ignoreCase = true))
     }
 
     @Test

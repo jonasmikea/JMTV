@@ -352,7 +352,7 @@ Tastatur des Geräts in der Suche¦Teclado do aparelho na busca
 Aus: die eingebaute Tastatur der App. An: die Tastatur deines Geräts (z. B. Gboard) mit allen Sprachen, Sprachfunktion und Einfügen. Mit OK auf das Suchfeld wird sie geöffnet.¦Desligado: teclado interno do aplicativo. Ligado: teclado do aparelho (ex.: Gboard) com todos os idiomas, busca por voz e colar. Pressione OK no campo de busca para abri-lo.
 
 # ---- Replace English copies in DictN (Google Drive Sync & Backup) ----
-Gleicht Favoriten, Verlauf und Einstellungen zwischen deinen Geräten ab. Die App legt in deinem Google Drive den Ordner „IPVIO Stream Sync“ an und sieht nur diesen Ordner, sonst nichts.¦Sincroniza favoritos, histórico e configurações entre seus aparelhos. O app cria a pasta “IPVIO Stream Sync” no seu Google Drive e acessa apenas essa pasta, nada mais.
+Gleicht Favoriten, Verlauf und Einstellungen zwischen deinen Geräten ab. Die App legt in deinem Google Drive den Ordner „IPVIO Stream Sync“ an und sieht nur diesen Ordner, sonst nichts.¦Sincroniza favoritos, histórico e configurações entre seus aparelhos. O app cria a pasta “JMTV Sync” no seu Google Drive e acessa apenas essa pasta, nada mais.
 Playlists und API-Schlüssel mitsichern¦Incluir listas e chaves de API no backup
 Verschlüsselt mit deinem Sync-Passwort. Ohne das Passwort kann niemand sie lesen, auch Google nicht.¦Criptografado com sua senha de sincronização. Sem essa senha ninguém pode ler os dados, nem mesmo o Google.
 Sync-Passwort (mindestens 8 Zeichen)¦Senha de sincronização (mínimo 8 caracteres)
@@ -516,9 +516,26 @@ Die Zugangsdaten-Datei konnte nicht gelesen werden. Die Playlist bleibt unverän
 Er läuft beim Start immer, auch wenn du zuletzt etwas anderes gesehen hast.¦Abre sempre ao iniciar o app, mesmo que você tenha assistido outra coisa por último.
 Einen festen Startsender wählst du mit der Menütaste (oder OK halten) auf einem Sender: „Als Startsender festlegen“.¦Para escolher um canal inicial fixo, pressione a tecla Menu (ou segure OK) em um canal e escolha “Definir como canal inicial”.
 Sichert einmal am Tag im Hintergrund in Google Drive, nur im WLAN oder LAN, nicht im Mobilfunk. Mit Sync-Passwort werden auch Playlists mitgesichert. Das Sync-Passwort wird dafür auf diesem Gerät gespeichert.¦Faz backup no Google Drive uma vez por dia em segundo plano, somente no Wi-Fi ou cabo (nunca nos dados móveis). Com senha de sincronização, as listas também entram no backup. A senha de sincronização fica salva neste aparelho para isso.
-Jede fertige Aufnahme wird zusätzlich in deinen Google-Drive-Ordner „IPVIO Stream Sync“ hochgeladen, nur im WLAN oder LAN. Die Aufnahme bleibt auf dem Gerät; sie wird nie automatisch gelöscht. Aufnahmen sind groß und brauchen Platz in deinem Drive.¦Cada gravação concluída também é enviada para a sua pasta “IPVIO Stream Sync” no Google Drive, apenas no Wi-Fi ou cabo. A gravação continua no aparelho e nunca é apagada automaticamente. Gravações são grandes e ocupam espaço no seu Drive.
+Jede fertige Aufnahme wird zusätzlich in deinen Google-Drive-Ordner „IPVIO Stream Sync“ hochgeladen, nur im WLAN oder LAN. Die Aufnahme bleibt auf dem Gerät; sie wird nie automatisch gelöscht. Aufnahmen sind groß und brauchen Platz in deinem Drive.¦Cada gravação concluída também é enviada para a sua pasta “JMTV Sync” no Google Drive, apenas no Wi-Fi ou cabo. A gravação continua no aparelho e nunca é apagada automaticamente. Gravações são grandes e ocupam espaço no seu Drive.
 Startseite (Starttab, Autostart)¦Tela inicial (aba inicial, início automático)
 Bildschirmrand einstellen (Kalibrierung)¦Ajustar margens da tela (calibração)
 Startseite anpassen (Reihen und Widgets)¦Personalizar tela inicial (fileiras e widgets)
 Sports Hub öffnen¦Abrir Central de Esportes
+# Rebrand completo para JMTV (sobrescreve todas as menções a IPVIO em PT-BR)
+IPVIO¦JMTV
+IPVIO Navy¦JMTV Navy
+Über IPVIO Stream¦Sobre o JMTV
+IPVIO Stream startet automatisch, sobald der Fernseher oder die Box hochgefahren ist.¦O JMTV inicia automaticamente assim que a TV ou TV Box ligar.
+IPVIO Diagnose¦Diagnóstico JMTV
+IPVIO Stream · Version¦JMTV · Versão
+IPVIO Stream · Version ¦JMTV · Versão 
+IPVIO Stream ist ein Player und liefert selbst keine Inhalte. Nutze nur Quellen, für die du eine Berechtigung hast.¦O JMTV é um reprodutor e não fornece nenhum conteúdo. Utilize apenas fontes e listas que você tem autorização para reproduzir.
+So schaltest du IPVIO Stream frei – ohne etwas am Fernseher zu tippen:¦Como liberar o JMTV sem digitar nada na TV:
+Trage die Adresse einer kleinen Datei update.json ein, die du selbst bereitstellst: {"versionCode": 2, "versionName": "1.1", "apk": "ipvio.apk"}. Die neue APK muss mit demselben Schlüssel signiert sein wie die installierte, sonst lehnt Android sie ab.¦Insira o endereço de um arquivo update.json próprio: {"versionCode": 2, "versionName": "1.1", "apk": "JMTV.apk"}. O novo APK precisa ser assinado com a mesma chave do app instalado.
+IPVIO Stream ist freie Software unter der GNU General Public License v3 (GPL-3.0). Verwendete Bibliotheken: AndroidX/Jetpack Compose, Media3 (Apache 2.0), OkHttp, Coil (Apache 2.0), Jellyfin FFmpeg-Decoder (GPL-3.0), Schriften Outfit und Inter (SIL Open Font License).¦O JMTV é um software livre sob a licença GNU GPL v3 (GPL-3.0). Bibliotecas utilizadas: AndroidX/Jetpack Compose, Media3 (Apache 2.0), OkHttp, Coil (Apache 2.0), decodificador Jellyfin FFmpeg (GPL-3.0), fontes Outfit e Inter (SIL OFL).
+Unterstütze IPVIO Stream¦Apoie o JMTV
+IPVIO Stream ist nur ein Abspielgerät. Die App liefert selbst keine Sender, Filme, Serien und keine Playlist. Den Link oder die Zugangsdaten bekommst du von deinem IPTV-Anbieter oder aus deiner eigenen Quelle. Wir können dir keinen Link nennen.¦O JMTV é apenas um reprodutor de mídia. O app não disponibiliza nem vende canais, listas ou conteúdos. Você deve utilizar seus próprios acessos.
+Berechtigung fehlt noch. Bitte „Einstellung öffnen“ wählen und IPVIO Stream erlauben.¦Permissão pendente. Selecione “Abrir configurações” e autorize o JMTV.
+IPVIO Stream is free, ad-free and open source (GPL-3.0). Donations are voluntary and do not unlock any features.¦O JMTV é gratuito, sem anúncios e de código aberto (GPL-3.0).
+Kennung: IPVIO¦Identificação: JMTV
 """

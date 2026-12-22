@@ -75,9 +75,7 @@ private val CATS = listOf(
     Cat(AIcon.Live, "Sports Hub", "Sportarten, Wettbewerbe, Hinweise, Bereiche"),
     Cat(AIcon.Info, "Über IPVIO Stream", "Version, Quellen, Updates"),
     // Resets every settings tab at once (each tab 0..8 has its own reset for just that tab)
-    Cat(AIcon.Warning, "Alles zurücksetzen", "Alle Einstellungen auf Standard"),
-    // Donate is always the very last entry
-    Cat(AIcon.HeartFilled, "Spende", "Unterstütze IPVIO Stream")
+    Cat(AIcon.Warning, "Alles zurücksetzen", "Alle Einstellungen auf Standard")
 )
 
 /** Settings search (B-140): one setting, the page it is on (index into [CATS]) and the words that find it. */
@@ -170,8 +168,6 @@ internal object SettingsGroups {
     )
     /** Set apart below the groups, without a heading: About and Reset all (bottom left). */
     val FOOTER: List<Int> = listOf(19, 20)
-    /** Donate: apart from every other tile, bottom right of the overview, always visible (T-161). */
-    const val DONATE = 21
     /** "Reset all": the only tile with the danger outline at rest. */
     const val RESET = 20
     /** The tile that gets the focus when the overview opens (top left). */
@@ -249,9 +245,7 @@ fun SettingsHub(onAdd: () -> Unit, reload: () -> Unit) {
                     SettingsGroups.FOOTER.forEach { idx ->
                         SettingsCard(CATS[idx], idx, Modifier.weight(1f).focusRequester(cardFocus[idx]), danger = idx == SettingsGroups.RESET, compact = true) { last = idx; page = idx }
                     }
-                    // empty columns in between, so Donate stands alone at the right edge, under "System"
-                    repeat(SettingsGroups.GROUPS.size - SettingsGroups.FOOTER.size - 1) { Spacer(Modifier.weight(1f)) }
-                    SettingsCard(CATS[SettingsGroups.DONATE], SettingsGroups.DONATE, Modifier.weight(1f).focusRequester(cardFocus[SettingsGroups.DONATE]), compact = true) { last = SettingsGroups.DONATE; page = SettingsGroups.DONATE }
+                    repeat(SettingsGroups.GROUPS.size - SettingsGroups.FOOTER.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         } else {
@@ -300,7 +294,6 @@ fun SettingsHub(onAdd: () -> Unit, reload: () -> Unit) {
                 SettingsNav.SPORT -> SportSettingsPage(ctx)
                 19 -> AboutPage(ctx)
                 SettingsNav.RESET_ALL -> ResetAllPage(ctx)
-                SettingsNav.RESET_ALL + 1 -> DonateSection(ctx)
             }
             // Every settings tab ends with a way back to the defaults. It resets only the settings of the tab that is open.
             if (SettingsResetLogic.hasReset(page)) {
@@ -845,11 +838,11 @@ private fun StoragePage(ctx: Context) {
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PillButton("Sicherung mit Playlists speichern …") {
-            try { saveAsFull.launch("ipvio_backup_full.json") }
+            try { saveAsFull.launch("jmtv_backup_full.json") }
             catch (e: Exception) { backupMsg = "Auf diesem Gerät gibt es keine Dateiauswahl. Nutze die Übertragung im WLAN." }
         }
         PillButton("Sicherung speichern unter …") {
-            try { saveAs.launch("ipvio_backup.json") }
+            try { saveAs.launch("jmtv_backup.json") }
             catch (e: Exception) { backupMsg = "Auf diesem Gerät gibt es keine Dateiauswahl. Nutze „Sicherung erstellen“." }
         }
         ConfirmPill("Sicherung aus Datei laden …") {
@@ -1201,7 +1194,7 @@ internal fun diagReportLines(ctx: Context): List<Pair<String, String>> {
 }
 
 /** T-212b: German keys of the style names and descriptions, by style id (see [StyleLogic.STYLES]). */
-private val STYLE_NAMES = listOf("IPVIO", "Minimal", "Modern dunkel")
+private val STYLE_NAMES = listOf("JMTV", "Minimal", "Modern dunkel")
 private val STYLE_DESCRIPTIONS = listOf(
     "Der Standard: große Vorschau, Menü links, Tiefblau.",
     "Ruhig: klassische Startseite, stehendes Banner, ohne Trailer, Graphit.",
@@ -1234,7 +1227,7 @@ private fun DiagPage(ctx: Context) {
             val text = shown.joinToString("\n") { it.first + ": " + it.second }
             runCatching {
                 val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                cm?.setPrimaryClip(android.content.ClipData.newPlainText("IPVIO Diagnose", text))
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("Diagnóstico JMTV", text))
             }
         }
         if (!serving) PillButton("Am Handy öffnen", light = true, icon = AIcon.Phone) { serving = server.start() }
@@ -2100,7 +2093,7 @@ private fun ApiKeysPhoneEntry(ctx: Context, onKeys: (Map<String, String>) -> Uni
 
 @Composable
 private fun AboutPage(ctx: Context) {
-    Text("IPVIO Stream · Version " + appVersion(ctx), color = Color.White, fontSize = 18.sp)
+    Text("JMTV · Versão " + appVersion(ctx), color = Color.White, fontSize = 18.sp, raw = true)
     Hint("IPVIO Stream ist ein Player und liefert selbst keine Inhalte. Nutze nur Quellen, für die du eine Berechtigung hast.")
     Hint("Dieses Produkt verwendet die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert. Wertungen: OMDb. Intro-Zeiten: TheIntroDB.")
     Hint("IPVIO Stream ist freie Software unter der GNU General Public License v3 (GPL-3.0). Verwendete Bibliotheken: AndroidX/Jetpack Compose, Media3 (Apache 2.0), OkHttp, Coil (Apache 2.0), Jellyfin FFmpeg-Decoder (GPL-3.0), Schriften Outfit und Inter (SIL Open Font License).")
