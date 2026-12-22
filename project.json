@@ -4,7 +4,7 @@
   "longDescription": "Aplicativo Android / Android TV (Kotlin + Jetpack Compose + Media3) para reprodução de listas IPTV (Xtream Codes, M3U e Portal Stalker) com guia de TV (EPG), catch-up, gravação, catálogo enriquecido (TMDB, OMDb e MDBList), busca dedicada de legendas em Português (BR), perfis, controle remoto pelo celular e atualização automática.",
   "type": "download",
   "category": "Mídia",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "tags": ["android", "android-tv", "iptv", "player", "apk", "media3"],
   "icon": "tv",
   "platform": "Android / Android TV 7.0+",

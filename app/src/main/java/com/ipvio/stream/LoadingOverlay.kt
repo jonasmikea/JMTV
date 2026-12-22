@@ -110,9 +110,9 @@ fun PlaylistLoadingOverlay() {
             Modifier.alpha(enter.value).widthIn(max = 760.dp).padding(horizontal = DS.PageX),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // T-137: the emblem turns slowly (still with Motion: off), the JMTV wordmark stays beside it
+            // JMTV emblem stays upright beside the bold wordmark (no 360° spin on a TV + lettering mark)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                BrandMark(Modifier.size(96.dp).rotate(if (moving) spin else 0f))
+                BrandMark(Modifier.size(112.dp))
                 BrandWordmark()
             }
             Spacer(Modifier.height(36.dp))
